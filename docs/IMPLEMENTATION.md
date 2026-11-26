@@ -60,10 +60,10 @@ Create the project repository and establish the build configuration.
 - [x] Add `.gitignore`.
 - [x] Create the Maven project.
 - [x] Set Java compiler release to 25.
-- [ ] Configure WAR packaging.
-- [ ] Add required dependencies.
-- [ ] Configure JUnit 5.
-- [ ] Create the initial package structure.
+- [ ] Configure JAR packaging.
+- [x] Add required dependencies.
+- [x] Configure JUnit 5.
+- [x] Create the initial package structure.
 - [x] Add the GitHub Actions workflow.
 - [x] Verify the initial Maven build.
 
