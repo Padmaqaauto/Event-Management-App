@@ -28,15 +28,15 @@ Finalize the project requirements and agree on the application architecture.
 
 ### Tasks
 
-- [ ] Review the project scenario.
-- [ ] Confirm the first-version scope.
-- [ ] Finalize functional requirements.
-- [ ] Finalize non-functional requirements.
-- [ ] Review the application flowcharts.
-- [ ] Review the domain model.
-- [ ] Review the database design.
-- [ ] Confirm the business rules.
-- [ ] Confirm the console and web interfaces will share services and repositories.
+- [x] Review the project scenario.
+- [x] Confirm the first-version scope.
+- [x] Finalize functional requirements.
+- [x] Finalize non-functional requirements.
+- [x] Review the application flowcharts.
+- [x] Review the domain model.
+- [x] Review the database design.
+- [x] Confirm the business rules.
+- [x] Confirm the console and web interfaces will share services and repositories.
 
 ### Expected Deliverables
 
@@ -54,18 +54,18 @@ Create the project repository and establish the build configuration.
 
 ### Tasks
 
-- [ ] Create the GitHub repository.
-- [ ] Add the README.
-- [ ] Add the planning documentation.
-- [ ] Add `.gitignore`.
-- [ ] Create the Maven project.
-- [ ] Set Java compiler release to 25.
+- [x] Create the GitHub repository.
+- [x] Add the README.
+- [x] Add the planning documentation.
+- [x] Add `.gitignore`.
+- [x] Create the Maven project.
+- [x] Set Java compiler release to 25.
 - [ ] Configure WAR packaging.
 - [ ] Add required dependencies.
 - [ ] Configure JUnit 5.
 - [ ] Create the initial package structure.
-- [ ] Add the GitHub Actions workflow.
-- [ ] Verify the initial Maven build.
+- [x] Add the GitHub Actions workflow.
+- [x] Verify the initial Maven build.
 
 ### Expected Deliverables
 

@@ -5,41 +5,41 @@ Use this checklist to track implementation progress.
 
 ## 1. Requirements and Design
 
-- [ ] Review project scenario.
-- [ ] Confirm the project scope.
-- [ ] Finalize functional requirements.
-- [ ] Finalize non-functional requirements.
-- [ ] Confirm business rules.
-- [ ] Review application flowchart.
-- [ ] Review UML domain model.
-- [ ] Review database design.
-- [ ] Confirm the shared service layer approach.
-- [ ] Confirm console and web responsibilities.
+- [x] Review project scenario.
+- [x] Confirm the project scope.
+- [x] Finalize functional requirements.
+- [x] Finalize non-functional requirements.
+- [x] Confirm business rules.
+- [x] Review application flowchart.
+- [x] Review UML domain model.
+- [x] Review database design.
+- [x] Confirm the shared service layer approach.
+- [x] Confirm console and web responsibilities.
 
 ## 2. Repository and Maven Setup
 
-- [ ] Create GitHub repository.
-- [ ] Add `README.md`.
-- [ ] Add `docs/` directory.
-- [ ] Add project overview.
-- [ ] Add requirements document.
-- [ ] Add application flowchart.
-- [ ] Add UML domain model.
-- [ ] Add database design.
-- [ ] Add implementation plan.
-- [ ] Add this checklist.
-- [ ] Add test plan.
+- [x] Create GitHub repository.
+- [x] Add `README.md`.
+- [x] Add `docs/` directory.
+- [x] Add project overview.
+- [x] Add requirements document.
+- [x] Add application flowchart.
+- [x] Add UML domain model.
+- [x] Add database design.
+- [x] Add implementation plan.
+- [x] Add this checklist.
+- [x] Add test plan.
 - [ ] Add completion report template.
-- [ ] Add documentation checklist.
-- [ ] Add `.gitignore`.
-- [ ] Create Maven project.
-- [ ] Configure Java 25.
+- [x] Add documentation checklist.
+- [x] Add `.gitignore`.
+- [x] Create Maven project.
+- [x] Configure Java 25.
 - [ ] Configure Maven WAR packaging.
 - [ ] Add required dependencies.
 - [ ] Configure JUnit 5.
 - [ ] Create initial package structure.
-- [ ] Add GitHub Actions workflow.
-- [ ] Verify initial build.
+- [x] Add GitHub Actions workflow.
+- [x] Verify initial build.
 
 ## 3. Database Setup
 

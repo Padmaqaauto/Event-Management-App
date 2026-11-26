@@ -5,15 +5,15 @@ Use this checklist to verify that the repository contains the necessary project 
 
 ## 1. Core Project Documentation
 
-- [ ] `README.md` — Project introduction, features, technology stack, architecture, setup, and usage.
-- [ ] `PROJECT_OVERVIEW.md` — Background, goals, scope, users, and expected outcomes.
-- [ ] `REQUIREMENTS.md` — Functional requirements, non-functional requirements, business rules, and acceptance criteria.
-- [ ] `APP_FLOWCHART.md` — Main application workflows and transaction flow.
-- [ ] `UML_DOMAIN_MODEL.md` — Domain classes, inheritance, and relationships.
-- [ ] `DATABASE_DESIGN.md` — Database tables, constraints, relationships, and example queries.
-- [ ] `IMPLEMENTATION_PLAN.md` — Development phases and deliverables.
-- [ ] `PROJECT_CHECKLIST.md` — Implementation progress tracking.
-- [ ] `TEST_PLAN.md` — Test approach and test scenarios.
+- [x] `README.md` — Project introduction, features, technology stack, architecture, setup, and usage.
+- [x] `PROJECT_OVERVIEW.md` — Background, goals, scope, users, and expected outcomes.
+- [x] `REQUIREMENTS.md` — Functional requirements, non-functional requirements, business rules, and acceptance criteria.
+- [x] `APP_FLOWCHART.md` — Main application workflows and transaction flow.
+- [x] `UML_DOMAIN_MODEL.md` — Domain classes, inheritance, and relationships.
+- [x] `DATABASE_DESIGN.md` — Database tables, constraints, relationships, and example queries.
+- [x] `IMPLEMENTATION_PLAN.md` — Development phases and deliverables.
+- [x] `PROJECT_CHECKLIST.md` — Implementation progress tracking.
+- [x] `TEST_PLAN.md` — Test approach and test scenarios.
 - [ ] `PROJECT_COMPLETION_REPORT_TEMPLATE.md` — Final project report template.
 
 ## 2. Project Setup Documentation
