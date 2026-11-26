@@ -34,10 +34,10 @@ Use this checklist to track implementation progress.
 - [x] Add `.gitignore`.
 - [x] Create Maven project.
 - [x] Configure Java 25.
-- [ ] Configure Maven WAR packaging.
-- [ ] Add required dependencies.
-- [ ] Configure JUnit 5.
-- [ ] Create initial package structure.
+- [ ] Configure Maven JAR packaging.
+- [x] Add required dependencies.
+- [x] Configure JUnit 5.
+- [x] Create initial package structure.
 - [x] Add GitHub Actions workflow.
 - [x] Verify initial build.
 
