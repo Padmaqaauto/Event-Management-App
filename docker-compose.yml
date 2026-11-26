@@ -1,0 +1,26 @@
+
+services:
+  db:
+    image: postgres:17
+    container_name: event-management-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-event_management}
+      POSTGRES_USER: ${POSTGRES_USER:-event_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+
+    ports:
+      - "5433:5432"
+
+    volumes:
+      - event_management_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-event_app} -d $${POSTGRES_DB:-event_management}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  event_management_data:
