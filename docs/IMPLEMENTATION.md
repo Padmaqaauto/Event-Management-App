@@ -5,7 +5,7 @@
 
 This document defines the planned development phases for the Event Management System.
 
-The implementation will progress from project setup and database design to the shared business logic, console interface, web interface, and testing.
+Implementation will proceed in two stages: first complete and verify the standalone console application; after that milestone, add the browser interface using Spring Boot. Spring Boot is not part of the current console stage.
 
 The application will be built incrementally. Each phase should be reviewed and tested before moving to the next major phase.
 
@@ -15,7 +15,7 @@ The application will be built incrementally. Each phase should be reviewed and t
 - Implement and test one feature at a time.
 - Keep business logic in the service layer.
 - Keep database access in repository classes.
-- Avoid duplicating logic between the console and web interfaces.
+- Keep console interaction separate from business logic and database access.
 - Use Git feature branches and small commits.
 - Add tests alongside implementation.
 - Update documentation when requirements or design decisions change.
@@ -86,10 +86,10 @@ Create the project repository and establish the build configuration.
 
 #### Tasks
 
-- [ ] Verify Spring Boot application startup.
+- [ ] Implement the standalone console entry point and menu.
 - [ ] Configure PostgreSQL database connection.
-- [ ] Configure `application.properties`.
-- [ ] Verify JDBC connectivity using JdbcTemplate.
+- [ ] Configure database settings for the console application.
+- [ ] Verify JDBC connectivity using standard JDBC.
 - [ ] Create the initial database schema.
 - [ ] Implement the Event domain model.
 - [ ] Add event validation rules.
@@ -234,9 +234,9 @@ A working console-based Event Management Application with integrated business fe
 
 ---
 
-# 🌐 Next Development Phase – Browser-Based Application
+# 🌐 Next Development Phase – Browser-Based Application with Spring Boot
 
-To be started after the December 4 milestone.
+Start only after the console application is complete and its core features and database connectivity have been verified. Add Spring Boot and browser-specific dependencies at this stage, reusing the completed service and repository layers.
 
 ### Spring Boot MVC and Thymeleaf
 
@@ -259,39 +259,26 @@ To be started after the December 4 milestone.
 # 🏛️ Technical Architecture
 
 ```text
-ManagementApp
-      |
-      +----------------------+
-      |                      |
-      v                      v
-Console Interface       Web Interface
-      |                      |
-      v                      v
-ConsoleMenu             Spring MVC
-                             |
-                             v
-                       Thymeleaf Views
-      |                      |
-      +----------+-----------+
-                 |
-                 v
-           Service Layer
-                 |
-       +---------+----------+
-       |         |          |
-       v         v          v
-   EventService ParticipantService InvitationService
-       |         |          |
-       +---------+----------+
-                 |
-                 v
-           Repository Layer
-                 |
-                 v
-             JDBC
-                 |
-                 v
-           PostgreSQL
+Stage 1: Console Application
+             |
+             v
+        Console Menu
+             |
+             v
+        Service Layer
+             |
+             v
+       Repository Layer
+             |
+             v
+       JDBC / PostgreSQL
+
+After Stage 1 is complete:
+
+Stage 2: Browser Interface (Spring Boot)
+             |
+             v
+       Reuse Service Layer
 ```
 
 ---
@@ -445,29 +432,22 @@ Verify the final build and prepare the application for demonstration.
 
 ## 16. Important Packaging Note
 
-The project is planned as a Maven WAR project because it contains a deployable web application.
+During the first stage, keep the project as a standard Maven JAR and run the console application independently. Do not add Spring Boot or WAR packaging while completing the console features.
 
-A WAR file is intended for deployment to a servlet container such as Tomcat. It is not automatically an independently executable console application.
-
-The console entry point should therefore be run separately using the project's compiled classes and dependencies, for example through a configured Maven execution goal.
-
-The console application and web application will still share the same application classes and database configuration.
-
-If the single-project packaging becomes difficult to maintain, a multi-module Maven structure can be considered later. It is not required for the initial implementation.
+After the console milestone is complete and verified, add Spring Boot for the browser stage and then choose the appropriate packaging for that interface. Keep the console entry point available and reuse its service and repository layers.
 
 ## 17. Completion Criteria
 
-The project is ready for final demonstration when:
+The console milestone is complete when:
 
-- Both interfaces work.
-- Both interfaces use the same service and repository layers.
+- The console application runs independently.
 - PostgreSQL persistence works.
 - All defined business rules are enforced.
 - The key automated tests pass.
-- The WAR deploys successfully to Tomcat.
-- The console application runs independently.
 - GitHub Actions builds and tests the project successfully.
 - Documentation is complete.
+
+The browser milestone follows the console milestone and is complete when the Spring Boot browser interface works using the existing service and repository layers.
 
 ---
 
