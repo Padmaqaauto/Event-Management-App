@@ -20,7 +20,8 @@ The application will be built incrementally. Each phase should be reviewed and t
 - Add tests alongside implementation.
 - Update documentation when requirements or design decisions change.
 
-## 3. Phase 1 — Requirements and Design
+# 📌 Day 1 – November 26, 2026 (Yesterday)
+## ✅ Phase 1 — Requirements and Design
 
 ### Objectives
 
@@ -46,7 +47,7 @@ Finalize the project requirements and agree on the application architecture.
 - UML domain model
 - Database design
 
-## 4. Phase 2 — GitHub and Maven Setup
+## ✅ Phase 2 — GitHub and Maven Setup
 
 ### Objectives
 
@@ -60,7 +61,7 @@ Create the project repository and establish the build configuration.
 - [x] Add `.gitignore`.
 - [x] Create the Maven project.
 - [x] Set Java compiler release to 25.
-- [ ] Configure JAR packaging.
+- [x] Configure JAR packaging.
 - [x] Add required dependencies.
 - [x] Configure JUnit 5.
 - [x] Create the initial package structure.
@@ -74,231 +75,305 @@ Create the project repository and establish the build configuration.
 - Project package structure
 - GitHub Actions workflow
 
-## 5. Phase 3 — Database Setup
 
-### Objectives
+# 🚀 Development Plan
 
-Create the PostgreSQL database and tables.
+## 📅 Day 2 – Friday, November 27, 2026
 
-### Tasks
+### 🏗️ Phase 3 – Application Foundation and Event Management
 
-- [ ] Create the `event_management` database.
-- [ ] Create the `organizations` table.
-- [ ] Create the `participants` table.
-- [ ] Create the `events` table.
-- [ ] Create the `invitations` table.
-- [ ] Add primary keys.
-- [ ] Add foreign keys.
-- [ ] Add unique constraints.
-- [ ] Add check constraints.
-- [ ] Add useful indexes.
-- [ ] Verify table relationships.
-- [ ] Insert sample records for development.
-- [ ] Test the planned SQL queries.
+**Objective:** Establish database connectivity and implement the first business feature.
 
-### Expected Deliverables
+#### Tasks
 
-- Database creation instructions
-- SQL schema
-- Sample development data
-- Verified database relationships
+- [ ] Verify Spring Boot application startup.
+- [ ] Configure PostgreSQL database connection.
+- [ ] Configure `application.properties`.
+- [ ] Verify JDBC connectivity using JdbcTemplate.
+- [ ] Create the initial database schema.
+- [ ] Implement the Event domain model.
+- [ ] Add event validation rules.
+- [ ] Define EventRepository interface.
+- [ ] Implement JdbcEventRepository.
+- [ ] Implement basic EventService operations.
 
-## 6. Phase 4 — Database Connectivity
+**Expected Deliverable:**
 
-### Objectives
+- Successful database connection.
+- Event model and validation.
+- Event creation and retrieval functionality.
 
-Establish database connectivity using JDBC.
+---
 
-### Tasks
+## 📅 Day 3 – Monday, November 30, 2026
 
-- [ ] Add the PostgreSQL JDBC driver.
-- [ ] Create database configuration.
-- [ ] Keep credentials outside source control.
-- [ ] Establish a database connection.
-- [ ] Test connection handling.
-- [ ] Handle SQL exceptions.
-- [ ] Define how connections and resources will be closed.
-- [ ] Verify the application can connect to PostgreSQL.
+### 🧪 Phase 4 – Event Management Testing and Completion
 
-### Expected Deliverables
+**Objective:** Complete and test the Event Management feature.
 
-- Database configuration
-- JDBC connection management
-- Successful connection test
+#### Tasks
 
-## 7. Phase 5 — Domain Model
+- [ ] Implement event update functionality.
+- [ ] Implement event deletion functionality.
+- [ ] Implement upcoming event retrieval.
+- [ ] Add sorting and filtering using Streams and Lambdas.
+- [ ] Create EventTest using JUnit 5.
+- [ ] Create EventServiceTest using Mockito.
+- [ ] Create JdbcEventRepositoryTest.
+- [ ] Implement custom exceptions for invalid events and missing events.
+- [ ] Verify database operations.
+- [ ] Commit completed Event Management functionality to Git.
 
-### Objectives
+**Expected Deliverable:**
 
-Create the Java domain model based on the approved UML design.
+A fully functional and tested Event Management module.
 
-### Tasks
+---
 
-- [ ] Create the abstract `Participant` model.
-- [ ] Create `IndividualParticipant`.
-- [ ] Create `OrganizationRepresentative`.
-- [ ] Create `Organization`.
-- [ ] Create `Event`.
-- [ ] Create `Invitation`.
-- [ ] Create `InvitationStatus` enum.
-- [ ] Apply encapsulation.
-- [ ] Implement constructors and accessors.
-- [ ] Add appropriate validation.
-- [ ] Review inheritance and relationships.
+## 📅 Day 4 – Tuesday, December 1, 2026
 
-### Expected Deliverables
+### 👥 Phase 5 – Participant Management
 
-- Domain model classes
-- Enum definitions
-- Model-level tests where appropriate
+**Objective:** Implement participant registration and object-oriented relationships.
 
-## 8. Phase 6 — Repository Layer
+#### Tasks
 
-### Objectives
+- [ ] Implement abstract Participant class.
+- [ ] Implement IndividualParticipant class.
+- [ ] Implement OrganizationParticipant class.
+- [ ] Demonstrate inheritance and polymorphism.
+- [ ] Create participants database table.
+- [ ] Implement ParticipantRepository.
+- [ ] Implement JdbcParticipantRepository.
+- [ ] Implement ParticipantService.
+- [ ] Add participant validation.
+- [ ] Create JUnit tests for participant registration and retrieval.
 
-Implement persistence operations separately from business logic.
+**Expected Deliverable:**
 
-### Tasks
+Participant registration and retrieval for individuals and organizations.
 
-- [ ] Define repository interfaces.
-- [ ] Implement JDBC organization repository.
-- [ ] Implement JDBC participant repository.
-- [ ] Implement JDBC event repository.
-- [ ] Implement JDBC invitation repository.
-- [ ] Implement CRUD operations.
-- [ ] Implement relationship queries.
-- [ ] Implement upcoming event queries.
-- [ ] Implement attendance queries.
-- [ ] Handle SQL exceptions.
-- [ ] Use `PreparedStatement`.
-- [ ] Test repository operations against PostgreSQL.
+---
 
-### Expected Deliverables
+## 📅 Day 5 – Wednesday, December 2, 2026
 
-- Repository interfaces
-- JDBC repository implementations
-- Repository integration tests
+### ✉️ Phase 6 – Event Invitation Management
 
-## 9. Phase 7 — Service Layer
+**Objective:** Connect participants with events through invitations.
 
-### Objectives
+#### Tasks
 
-Implement application business rules independently of the user interfaces.
-
-### Tasks
-
-- [ ] Implement participant service.
-- [ ] Implement organization service.
-- [ ] Implement event service.
-- [ ] Implement invitation service.
-- [ ] Validate participant data.
-- [ ] Validate event data.
+- [ ] Implement Invitation domain model.
+- [ ] Implement InvitationStatus enum.
+- [ ] Define PENDING, ACCEPTED and DECLINED statuses.
+- [ ] Create invitations database table.
+- [ ] Establish relationships between events and participants.
+- [ ] Implement InvitationRepository.
+- [ ] Implement JdbcInvitationRepository.
+- [ ] Implement InvitationService.
 - [ ] Prevent duplicate invitations.
-- [ ] Validate invitation status changes.
-- [ ] Implement transactional invitation acceptance.
-- [ ] Validate event capacity updates.
-- [ ] Calculate available places.
-- [ ] Implement upcoming event filtering and sorting.
-- [ ] Add meaningful application exceptions.
-- [ ] Write unit tests for business rules.
+- [ ] Add DuplicateInvitationException.
+- [ ] Write JUnit tests for invitation creation.
 
-### Expected Deliverables
+**Expected Deliverable:**
 
-- Service classes
-- Application validation
-- Business rule tests
+Participants can be invited to events, with duplicate invitations prevented.
 
-## 10. Phase 8 — Console Interface
+---
 
-### Objectives
+## 📅 Day 6 – Thursday, December 3, 2026
 
-Build a menu-driven console application using the shared service layer.
+### 📊 Phase 7 – Invitation Status and Capacity Management
 
-### Tasks
+**Objective:** Implement invitation responses and event capacity rules.
 
-- [ ] Create the console application entry point.
-- [ ] Create the main menu.
-- [ ] Create participant management menus.
-- [ ] Create organization management menus.
-- [ ] Create event management menus.
-- [ ] Create invitation management menus.
-- [ ] Create attendance views.
-- [ ] Validate console input.
-- [ ] Display success and error messages.
-- [ ] Handle recoverable errors without terminating the application.
-- [ ] Test complete console workflows.
+#### Tasks
 
-### Expected Deliverables
+- [ ] Implement invitation acceptance.
+- [ ] Implement invitation decline.
+- [ ] Validate invitation status transitions.
+- [ ] Calculate accepted participant count.
+- [ ] Implement available spots calculation.
+- [ ] Prevent event overbooking.
+- [ ] Add EventCapacityExceededException.
+- [ ] Implement transactional database operations.
+- [ ] Write JUnit tests for invitation status changes.
+- [ ] Test capacity restrictions and boundary scenarios.
 
-- Working console application
-- Menu navigation
-- Console workflow tests
+**Expected Deliverable:**
 
-## 11. Phase 9 — Web Interface
+A complete invitation workflow with reliable capacity management.
 
-### Objectives
+---
 
-Build the web application using Java Servlets and JSP.
+## 📅 Day 7 – Friday, December 4, 2026
 
-### Tasks
+### 🖥️ Phase 8 – Application Integration and Console Implementation
 
-- [ ] Configure Jakarta Servlet dependencies.
-- [ ] Configure the web application for Tomcat 10.1.
-- [ ] Create servlet controllers.
-- [ ] Create JSP views.
-- [ ] Create the dashboard.
-- [ ] Create participant pages.
-- [ ] Create organization pages.
-- [ ] Create event pages.
-- [ ] Create invitation pages.
-- [ ] Create attendance pages.
-- [ ] Add HTML forms.
-- [ ] Add server-side validation.
-- [ ] Display validation and application errors.
-- [ ] Use POST requests for data-changing actions.
-- [ ] Keep JSP files under `WEB-INF/views`.
-- [ ] Test web request and response flows.
+**Objective:** Integrate the completed business features into the console application.
 
-### Expected Deliverables
+#### Tasks
 
-- Deployable WAR application
-- Servlet controllers
-- JSP pages
-- Web interface tests
+- [ ] Implement the main console menu.
+- [ ] Integrate EventService.
+- [ ] Integrate ParticipantService.
+- [ ] Integrate InvitationService.
+- [ ] Implement event listing.
+- [ ] Implement participant listing.
+- [ ] Implement invitation management.
+- [ ] Implement attendance list.
+- [ ] Implement participant-specific event views.
+- [ ] Handle application exceptions in the console.
+- [ ] Run end-to-end console workflows.
+- [ ] Execute `mvn clean verify`.
+- [ ] Review Git commits and update documentation.
 
-## 12. Phase 10 — Shared Interface Integration
+**Expected Deliverable:**
 
-### Objectives
+A working console-based Event Management Application with integrated business features and passing tests.
 
-Verify that both interfaces use the same business logic and data.
+---
 
-### Tasks
+# 🌐 Next Development Phase – Browser-Based Application
 
-- [ ] Verify console operations use shared services.
-- [ ] Verify web operations use shared services.
-- [ ] Create an event through one interface.
-- [ ] Verify the event through the other interface.
-- [ ] Create an invitation through one interface.
-- [ ] Verify the invitation through the other interface.
-- [ ] Update an invitation response.
-- [ ] Verify capacity and attendance information in both interfaces.
-- [ ] Confirm that no business rules are duplicated.
+To be started after the December 4 milestone.
 
-### Expected Deliverables
+### Spring Boot MVC and Thymeleaf
 
-- Cross-interface integration tests
-- Verified shared data and business logic
+- [ ] Implement HomeController.
+- [ ] Implement EventController.
+- [ ] Implement ParticipantController.
+- [ ] Implement InvitationController.
+- [ ] Create Thymeleaf templates.
+- [ ] Implement event creation forms.
+- [ ] Implement participant registration forms.
+- [ ] Implement invitation management pages.
+- [ ] Display attendance and upcoming events.
+- [ ] Add browser-level validation and error handling.
+- [ ] Test controllers using MockMvc.
 
-## 13. Phase 11 — Java Collections, Lambdas, and Streams
+**Architecture:** Reuse the existing service and repository layers. Avoid duplicating business logic in the web controllers.
 
-### Objectives
+---
 
-Apply Java collection and functional programming concepts in appropriate parts of the application.
+# 🏛️ Technical Architecture
 
-### Tasks
+```text
+ManagementApp
+      |
+      +----------------------+
+      |                      |
+      v                      v
+Console Interface       Web Interface
+      |                      |
+      v                      v
+ConsoleMenu             Spring MVC
+                             |
+                             v
+                       Thymeleaf Views
+      |                      |
+      +----------+-----------+
+                 |
+                 v
+           Service Layer
+                 |
+       +---------+----------+
+       |         |          |
+       v         v          v
+   EventService ParticipantService InvitationService
+       |         |          |
+       +---------+----------+
+                 |
+                 v
+           Repository Layer
+                 |
+                 v
+             JDBC
+                 |
+                 v
+           PostgreSQL
+```
 
-- [ ] Use collections for handling groups of domain objects.
-- [ ] Filter upcoming events.
+---
+
+# 🧪 Testing Strategy
+
+| Testing Level | Framework / Approach |
+|---|---|
+| Domain model testing | JUnit 5 |
+| Service unit testing | JUnit 5 + Mockito |
+| Repository testing | JUnit 5 + PostgreSQL |
+| Controller testing | Spring MockMvc |
+| Application integration | End-to-end workflows |
+| Build verification | Maven |
+
+---
+
+# 🌿 Git and Version Control Strategy
+
+- Create separate feature branches for major implementation stages.
+- Make small, meaningful commits.
+- Use descriptive commit messages.
+- Merge completed feature branches into `main` after verification.
+
+### Suggested Branches
+
+```text
+main
+ ├── feature/database-setup
+ ├── feature/event-management
+ ├── feature/participant-management
+ ├── feature/invitation-management
+ ├── feature/invitation-status
+ └── feature/console-integration
+```
+
+### Example Commit Messages
+
+```text
+chore: configure Spring Boot Maven project
+feat: implement event domain model
+feat: add JDBC event repository
+feat: implement event service
+test: add event service unit tests
+feat: implement participant registration
+feat: add invitation management
+fix: prevent event overbooking
+feat: integrate console menu
+```
+
+---
+
+# 🎯 Milestone Summary
+
+| Date | Milestone | Expected Status |
+|---|---|---|
+| Nov 26 | Phase 1 – Project setup | ✅ Completed |
+| Nov 26 | Phase 2 – Architecture and configuration | ✅ Initial setup completed |
+| Nov 27 | Database and Event Management | 🔄 Planned |
+| Nov 30 | Event Management testing | ⏳ Planned |
+| Dec 1 | Participant Management | ⏳ Planned |
+| Dec 2 | Invitation Management | ⏳ Planned |
+| Dec 3 | Status and Capacity Management | ⏳ Planned |
+| Dec 4 | Console Integration and Verification | ⏳ Planned |
+| After Dec 4 | Browser-based implementation | 📌 Upcoming |
+
+---
+
+## 💡 Development Principles
+
+1. Follow object-oriented programming principles.
+2. Maintain separation of concerns between domain, repository, service and presentation layers.
+3. Use JDBC for database interactions.
+4. Use JUnit 5 and Mockito for automated testing.
+5. Apply exception handling for invalid operations and business rule violations.
+6. Use Java Collections, Streams and Lambdas where appropriate.
+7. Keep console and browser interfaces independent while sharing business logic.
+8. Complete and test each feature before starting the next one.
+
+---
+
+**🏁 Target for December 4, 2026:** Complete the core Event Management, Participant Management and Invitation Management features, integrate them into the console application, and verify the implementation through automated tests.
 - [ ] Sort events by start date and time.
 - [ ] Filter invitations by status.
 - [ ] Group or count invitations where appropriate.
