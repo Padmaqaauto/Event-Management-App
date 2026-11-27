@@ -1,12 +1,10 @@
 package se.lexicon.eventmanagement;
 
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+import se.lexicon.eventmanagement.ui.console.ConsoleApplication;
 
-@SpringBootApplication
 public class EventManagementApplication {
 
     public static void main(String[] args) {
-        SpringApplication.run(EventManagementApplication.class, args);
+        ConsoleApplication.main(args);
     }
 }

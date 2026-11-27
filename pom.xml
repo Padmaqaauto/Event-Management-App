@@ -6,76 +6,33 @@
 
     <modelVersion>4.0.0</modelVersion>
 
-    <!-- Spring Boot Parent -->
-    <parent>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-parent</artifactId>
-        <version>3.5.6</version>
-        <relativePath/>
-    </parent>
-
     <!-- Project Information -->
     <groupId>se.lexicon</groupId>
     <artifactId>Event-Management-App</artifactId>
     <version>1.0-SNAPSHOT</version>
-
     <packaging>jar</packaging>
 
     <name>Event Management App</name>
     <description>
         Event Management Application using Java 25,
-        Spring Boot, JDBC, PostgreSQL and Thymeleaf.
+        JDBC and PostgreSQL.
     </description>
 
     <!-- Project Properties -->
     <properties>
-        <java.version>25</java.version>
         <maven.compiler.release>25</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-
-        <!-- Logback security update -->
-        <logback.version>1.6.8</logback.version>
     </properties>
 
     <!-- Dependencies -->
     <dependencies>
 
-        <!-- Spring MVC and Embedded Tomcat -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-web</artifactId>
-        </dependency>
-
-        <!-- Thymeleaf for Browser-Based UI -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-thymeleaf</artifactId>
-        </dependency>
-
-        <!-- JDBC Database Access -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-jdbc</artifactId>
-        </dependency>
-
-        <!-- Bean Validation -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-validation</artifactId>
-        </dependency>
-
         <!-- PostgreSQL JDBC Driver -->
         <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
+            <version>42.7.15</version>
             <scope>runtime</scope>
-        </dependency>
-
-        <!-- JUnit 5, Mockito and Spring Testing -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-test</artifactId>
-            <scope>test</scope>
         </dependency>
 
     </dependencies>
@@ -91,19 +48,18 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.14.0</version>
                 <configuration>
-                    <release>${maven.compiler.release}</release>
+                    <release>25</release>
+                    <encoding>UTF-8</encoding>
                 </configuration>
             </plugin>
-
-            <!-- Spring Boot Executable JAR -->
             <plugin>
-                <groupId>org.springframework.boot</groupId>
-                <artifactId>spring-boot-maven-plugin</artifactId>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
                 <configuration>
-                    <mainClass>
-                        se.lexicon.eventmanagement.EventManagementApplication
-                    </mainClass>
+                    <mainClass>se.lexicon.eventmanagement.EventManagementApplication</mainClass>
                 </configuration>
             </plugin>
 
