@@ -1,4 +1,28 @@
 package se.lexicon.eventmanagement.ui.console;
 
+import java.util.Scanner;
+
 public class ConsoleMenu {
+    private final Scanner scanner = new Scanner(System.in);
+
+    public void display(){
+        IO.println();
+        IO.println("=== Event Management System ===");
+        IO.println("1. Register Participant");
+        IO.println("2. Create Event");
+        IO.println("3. Update Event");
+        IO.println("4. Delete Event");
+        IO.println("5. Invite Partcipant to event");
+        IO.println("6. Update Invitation Status");
+        IO.println("7. View Upcoming Events");
+        IO.println("8. View Participant and inviation for an event");
+        IO.println("9. View Events for a participation");
+        IO.println("10. View Attendance List");
+        IO.println("0. Exit");
+    }
+
+    public String readChoice(){
+        IO.println("Select an option");
+        return scanner.nextLine().trim();
+    }
 }
