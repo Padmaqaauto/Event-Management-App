@@ -86,16 +86,16 @@ Create the project repository and establish the build configuration.
 
 #### Tasks
 
-- [ ] Implement the standalone console entry point and menu.
-- [ ] Configure PostgreSQL database connection.
-- [ ] Configure database settings for the console application.
-- [ ] Verify JDBC connectivity using standard JDBC.
-- [ ] Create the initial database schema.
-- [ ] Implement the Event domain model.
-- [ ] Add event validation rules.
-- [ ] Define EventRepository interface.
-- [ ] Implement JdbcEventRepository.
-- [ ] Implement basic EventService operations.
+- [x] Implement the standalone console entry point and menu.
+- [x] Configure PostgreSQL database connection.
+- [x] Configure database settings for the console application.
+- [x] Verify JDBC connectivity using standard JDBC.
+- [x] Create the initial database schema.
+- [x] Implement the Event domain model.
+- [x] Add event validation rules.
+- [x] Define EventRepository interface.
+- [x] Implement JdbcEventRepository.
+- [x] Implement basic EventService operations.
 
 **Expected Deliverable:**
 
@@ -120,7 +120,7 @@ Create the project repository and establish the build configuration.
 - [ ] Create EventTest using JUnit 5.
 - [ ] Create EventServiceTest using Mockito.
 - [ ] Create JdbcEventRepositoryTest.
-- [ ] Implement custom exceptions for invalid events and missing events.
+- [x] Implement custom exceptions for invalid events and missing events.
 - [ ] Verify database operations.
 - [ ] Commit completed Event Management functionality to Git.
 

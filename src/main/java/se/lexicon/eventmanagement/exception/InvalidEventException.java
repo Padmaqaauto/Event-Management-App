@@ -1,4 +1,8 @@
 package se.lexicon.eventmanagement.exception;
 
-public class InvalidEventException {
+public class InvalidEventException extends RuntimeException {
+
+    public InvalidEventException(String message){
+        super(message);
+    }
 }
