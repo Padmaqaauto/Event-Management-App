@@ -15,6 +15,7 @@ target/
 *.ipr
 *.env
 *.env.example
+src/main/resources/application-local.properties
 
 ### Eclipse ###
 .apt_generated
