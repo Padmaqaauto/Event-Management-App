@@ -13,13 +13,9 @@ public class DatabaseConfig {
     public DatabaseConfig() {
         Properties properties = new Properties();
 
-        try (
-                InputStream input = DatabaseConfig.class.getResourceAsStream("/application.properties");
-        ) {
-            if (input != null) {
-                properties.load(input);
-            }
-
+        try {
+            loadProperties(properties, "/application.properties");
+            loadProperties(properties, "/application-local.properties");
         } catch (IOException exception) {
             throw new IllegalStateException(
                     "Could not load database Configuration", exception
@@ -28,7 +24,16 @@ public class DatabaseConfig {
 
         url = requiredValue(properties, "db.url", "DB_URL");
         username = requiredValue(properties, "db.username", "DB_USERNAME");
-        password = requiredValue(properties, "db.password", "DB_PASSWORD");    }
+        password = requiredValue(properties, "db.password", "DB_PASSWORD");
+    }
+
+    private void loadProperties(Properties properties, String resourceName) throws IOException {
+        try (InputStream input = DatabaseConfig.class.getResourceAsStream(resourceName)) {
+            if (input != null) {
+                properties.load(input);
+            }
+        }
+    }
 
     private String requiredValue(
             Properties properties,
