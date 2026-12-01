@@ -42,6 +42,13 @@ public class Event {
         }
 
         // validate capacity
+        if (capacity <= 0) {
+            throw new IllegalArgumentException(
+                    "Event capacity must be greater than zero."
+            );
+        }
+
+        //validate organizer
         if(organizer == null || organizer.getId() <= 0 ) {
             throw new IllegalArgumentException("A valid organizer is required for the event.");
         }
