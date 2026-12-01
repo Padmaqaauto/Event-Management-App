@@ -222,7 +222,67 @@ public class JdbcEventRepository implements EventRepository {
 
     @Override
     public Event update(Event event) {
-        throw new UnsupportedOperationException("Not implemented yet.");
+
+        if(event == null) {
+            throw new IllegalArgumentException("Event cannot be nulll.");
+        }
+
+        if(event.getId() <= 0){
+            throw new IllegalArgumentException("EventId must be greater than zero.");
+        }
+
+        String sql = """
+                UPDATE public.event
+                            SET title = ?,
+                                description = ?,
+                                start_time = ?,
+                                end_time = ?,
+                                location = ?,
+                                capacity = ?,
+                                organizer_id = ?,
+                                updated_at = CURRENT_TIMESTAMP
+                            WHERE id = ?
+                            RETURNING id, created_at, updated_at
+                """;
+        try(Connection connection = databaseConnection.getConnection();
+        PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, event.getTitle());
+            statement.setString(2,event.getDescription());
+            statement.setTimestamp(3,Timestamp.valueOf(event.getStartDateTime()));
+            statement.setTimestamp(4,Timestamp.valueOf(event.getEndDateTime()));
+            statement.setString(5,event.getLocation());
+            statement.setInt(6,event.getCapacity());
+            statement.setLong(7,event.getOrganizer().getId());
+            statement.setLong(8, event.getId());
+
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+            if (resultSet.next()) {
+
+                return new Event(
+                        resultSet.getLong("id"),
+                        event.getTitle(),
+                        event.getDescription(),
+                        event.getStartDateTime(),
+                        event.getEndDateTime(),
+                        event.getLocation(),
+                        event.getCapacity(),
+                        event.getOrganizer(),
+                        resultSet.getTimestamp("created_at").toLocalDateTime(),
+                        resultSet.getTimestamp("updated_at").toLocalDateTime()
+                );
+            }
+
+            throw new IllegalArgumentException(
+                    "Event with ID " + event.getId() + " was not found."
+            );
+        }
+
+    } catch (SQLException e) {
+        throw new IllegalStateException("Error while updating event.", e);
+    }
     }
 
     @Override
