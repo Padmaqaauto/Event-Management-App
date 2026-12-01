@@ -184,6 +184,100 @@ class JdbcEventRepositoryTest {
     }
 
 
+    @Test
+    void updateShouldModifyExistingEvent() {
+
+        // Arrange: Create an organizer
+        LocalDateTime now = LocalDateTime.now();
+
+        Organizer organizer = new Organizer(
+                1L,
+                "Mather",
+                "Mathew.williams@gmail.com",
+                now,
+                now
+        );
+
+        // Arrange: Create and save the original event
+        Event originalEvent = new Event(
+                "Original Event Title",
+                "Original description",
+                LocalDateTime.of(2027, 4, 10, 10, 0),
+                LocalDateTime.of(2027, 4, 10, 12, 0),
+                "Malmo",
+                20,
+                organizer
+        );
+
+        savedEvent = eventRepository.save(originalEvent);
+
+        // Arrange: Create an updated event using the same database ID
+        Event updatedEvent = new Event(
+                savedEvent.getId(),
+                "Updated Event Title",
+                "Updated description",
+                LocalDateTime.of(2027, 4, 10, 11, 0),
+                LocalDateTime.of(2027, 4, 10, 13, 0),
+                "Lund",
+                35,
+                organizer,
+                savedEvent.getCreatedAt(),
+                savedEvent.getUpdatedAt()
+        );
+
+        // Act: Update the event in PostgreSQL
+        Event result = eventRepository.update(updatedEvent);
+
+        // Assert: Verify updated event details
+        assertNotNull(result);
+        assertEquals(savedEvent.getId(), result.getId());
+        assertEquals("Updated Event Title", result.getTitle());
+        assertEquals("Updated description", result.getDescription());
+        assertEquals("Lund", result.getLocation());
+        assertEquals(35, result.getCapacity());
+
+        // Verify timestamps
+        assertEquals(savedEvent.getCreatedAt(), result.getCreatedAt());
+        assertFalse(result.getUpdatedAt().isBefore(savedEvent.getUpdatedAt()));
+    }
+
+
+
+    @Test
+    void updateShouldThrowExceptionWhenEventDoesNotExist() {
+
+        // Arrange: Create an organizer
+        LocalDateTime now = LocalDateTime.now();
+
+        Organizer organizer = new Organizer(
+                1L,
+                "Mather",
+                "Mathew.williams@gmail.com",
+                now,
+                now
+        );
+
+        // Arrange: Create an event with an ID that does not exist
+        Event nonExistingEvent = new Event(
+                Long.MAX_VALUE,
+                "Non-existing Event",
+                "Testing update for a missing event",
+                LocalDateTime.of(2027, 5, 10, 10, 0),
+                LocalDateTime.of(2027, 5, 10, 12, 0),
+                "Malmo",
+                20,
+                organizer,
+                now,
+                now
+        );
+
+        // Act and Assert: Verify that the expected exception is thrown
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> eventRepository.update(nonExistingEvent)
+        );
+    }
+
     @AfterEach
     void cleanUp() throws SQLException {
 
