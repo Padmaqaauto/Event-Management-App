@@ -117,12 +117,12 @@ Create the project repository and establish the build configuration.
 - [x] Implement event deletion functionality.
 - [x] Implement upcoming event retrieval.
 - [x] Add sorting and filtering using Streams and Lambdas.
-- [ ] Create EventTest using JUnit 5.
-- [ ] Create EventServiceTest using Mockito.
+- [x] Create EventTest using JUnit 5.
+- [x] Create EventServiceTest using Mockito.
 - [x] Create JdbcEventRepositoryTest.
 - [x] Implement custom exceptions for invalid events and missing events.
-- [ ] Verify database operations.
-- [ ] Commit completed Event Management functionality to Git.
+- [x] Verify database operations.
+- [x] Commit completed Event Management functionality to Git.
 
 **Expected Deliverable:**
 
@@ -138,9 +138,9 @@ A fully functional and tested Event Management module.
 
 #### Tasks
 
-- [ ] Implement abstract Participant class.
-- [ ] Implement IndividualParticipant class.
-- [ ] Implement OrganizationParticipant class.
+- [x] Implement abstract Participant class.
+- [x] Implement IndividualParticipant class.
+- [x] Implement OrganizationParticipant class.
 - [ ] Demonstrate inheritance and polymorphism.
 - [ ] Create participants database table.
 - [ ] Implement ParticipantRepository.
