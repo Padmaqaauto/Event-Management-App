@@ -113,13 +113,13 @@ Create the project repository and establish the build configuration.
 
 #### Tasks
 
-- [ ] Implement event update functionality.
-- [ ] Implement event deletion functionality.
-- [ ] Implement upcoming event retrieval.
-- [ ] Add sorting and filtering using Streams and Lambdas.
+- [x] Implement event update functionality.
+- [x] Implement event deletion functionality.
+- [x] Implement upcoming event retrieval.
+- [x] Add sorting and filtering using Streams and Lambdas.
 - [ ] Create EventTest using JUnit 5.
 - [ ] Create EventServiceTest using Mockito.
-- [ ] Create JdbcEventRepositoryTest.
+- [x] Create JdbcEventRepositoryTest.
 - [x] Implement custom exceptions for invalid events and missing events.
 - [ ] Verify database operations.
 - [ ] Commit completed Event Management functionality to Git.
