@@ -278,6 +278,73 @@ class JdbcEventRepositoryTest {
         );
     }
 
+
+    @Test
+    void deleteByIdShouldDeleteExistingEvent() {
+
+        // Arrange: Create an organizer
+        LocalDateTime now = LocalDateTime.now();
+
+        Organizer organizer = new Organizer(
+                1L,
+                "Mather",
+                "Mathew.williams@gmail.com",
+                now,
+                now
+        );
+
+        // Arrange: Create and save an event
+        Event event = new Event(
+                "Delete Test Event",
+                "Testing event deletion",
+                LocalDateTime.of(2027, 6, 10, 10, 0),
+                LocalDateTime.of(2027, 6, 10, 12, 0),
+                "Malmo",
+                20,
+                organizer
+        );
+
+        savedEvent = eventRepository.save(event);
+
+        // Act: Delete the saved event
+        boolean result = eventRepository.deleteById(savedEvent.getId());
+
+        // Assert: Verify deletion was successful
+        assertTrue(result);
+
+        // Verify that the event no longer exists
+        assertTrue(eventRepository.findById(savedEvent.getId()).isEmpty());
+    }
+
+
+    @Test
+    void deleteByIdShouldReturnFalseWhenEventDoesNotExist() {
+
+        // Arrange: Use an ID that does not exist
+        long nonExistingId = Long.MAX_VALUE;
+
+        // Act: Attempt to delete the event
+        boolean result = eventRepository.deleteById(nonExistingId);
+
+        // Assert: Verify deletion was unsuccessful
+        assertFalse(result);
+    }
+
+
+    @Test
+    void deleteByIdShouldThrowExceptionForInvalidId() {
+
+        // Arrange: Use an invalid ID
+        long invalidId = 0;
+
+        // Act and Assert: Verify the expected exception
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> eventRepository.deleteById(invalidId)
+        );
+    }
+
+
     @AfterEach
     void cleanUp() throws SQLException {
 
