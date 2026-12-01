@@ -114,7 +114,7 @@ public class JdbcEventRepository implements EventRepository {
 
         try(
                 Connection connection = databaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(sql);
+                PreparedStatement statement = connection.prepareStatement(sql)
                 ) {
             statement.setLong(1, id);
 
@@ -287,6 +287,28 @@ public class JdbcEventRepository implements EventRepository {
 
     @Override
     public boolean deleteById(long id) {
-        throw new UnsupportedOperationException("Not implemented yet.");
+
+        // validate event Id
+        if(id <= 0) {
+            throw new IllegalArgumentException("EventId must be greater than zero.");
+        }
+
+        String sql = """
+                DELETE FROM public.event
+                where id = ?
+                """;
+
+        try(Connection connection = databaseConnection.getConnection();
+        PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setLong(1, id);
+
+            int rowsDeleted = statement.executeUpdate();
+
+            return rowsDeleted > 0;
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "Error while deleting event.", e
+            );
+        }
     }
 }
