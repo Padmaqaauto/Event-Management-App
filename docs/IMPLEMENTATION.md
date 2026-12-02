@@ -163,9 +163,9 @@ Participant registration and retrieval for individuals and organizations.
 
 #### Tasks
 
-- [ ] Implement Invitation domain model.
-- [ ] Implement InvitationStatus enum.
-- [ ] Define PENDING, ACCEPTED and DECLINED statuses.
+- [x] Implement Invitation domain model.
+- [x] Implement InvitationStatus enum.
+- [x] Define PENDING, ACCEPTED and DECLINED statuses.
 - [ ] Create invitations database table.
 - [ ] Establish relationships between events and participants.
 - [ ] Implement InvitationRepository.
