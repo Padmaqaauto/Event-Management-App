@@ -141,8 +141,8 @@ A fully functional and tested Event Management module.
 - [x] Implement abstract Participant class.
 - [x] Implement IndividualParticipant class.
 - [x] Implement OrganizationParticipant class.
-- [ ] Demonstrate inheritance and polymorphism.
-- [ ] Create participants database table.
+- [x] Demonstrate inheritance and polymorphism.
+- [x] Create participants database table.
 - [ ] Implement ParticipantRepository.
 - [ ] Implement JdbcParticipantRepository.
 - [ ] Implement ParticipantService.
