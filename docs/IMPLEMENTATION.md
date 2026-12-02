@@ -143,8 +143,8 @@ A fully functional and tested Event Management module.
 - [x] Implement OrganizationParticipant class.
 - [x] Demonstrate inheritance and polymorphism.
 - [x] Create participants database table.
-- [ ] Implement ParticipantRepository.
-- [ ] Implement JdbcParticipantRepository.
+- [x] Implement ParticipantRepository.
+- [x] Implement JdbcParticipantRepository.
 - [ ] Implement ParticipantService.
 - [ ] Add participant validation.
 - [ ] Create JUnit tests for participant registration and retrieval.
