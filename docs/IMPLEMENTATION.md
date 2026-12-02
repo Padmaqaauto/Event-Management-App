@@ -145,9 +145,9 @@ A fully functional and tested Event Management module.
 - [x] Create participants database table.
 - [x] Implement ParticipantRepository.
 - [x] Implement JdbcParticipantRepository.
-- [ ] Implement ParticipantService.
-- [ ] Add participant validation.
-- [ ] Create JUnit tests for participant registration and retrieval.
+- [x] Implement ParticipantService.
+- [x] Add participant validation.
+- [x] Create JUnit tests for participant registration and retrieval.
 
 **Expected Deliverable:**
 
