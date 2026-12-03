@@ -442,6 +442,66 @@ class InvitationServiceTest {
         assertFalse(result);
     }
 
+    @Test
+    void updateInvitationStatusShouldAllowEveryDefinedStatusTransition() {
+
+        Event event = createEvent(100);
+
+        long invitationId = 1;
+
+        for (InvitationStatus currentStatus : InvitationStatus.values()) {
+
+            for (InvitationStatus requestedStatus : InvitationStatus.values()) {
+
+                Invitation invitation = createInvitation(
+                        invitationId,
+                        event,
+                        createParticipant(invitationId),
+                        currentStatus
+                );
+
+                invitationRepository.save(invitation);
+
+                Invitation updatedInvitation =
+                        invitationService.updateInvitationStatus(
+                                invitationId,
+                                requestedStatus
+                        );
+
+                assertEquals(
+                        requestedStatus,
+                        updatedInvitation.getStatus(),
+                        "Transition from " + currentStatus
+                                + " to " + requestedStatus + " should be allowed."
+                );
+
+                invitationId++;
+            }
+        }
+    }
+
+    @Test
+    void updateInvitationStatusShouldAcceptDeclinedInvitationWhenCapacityIsAvailable() {
+
+        Event event = createEvent(2);
+
+        Invitation invitation = createInvitation(
+                1L,
+                event,
+                createParticipant(1L),
+                InvitationStatus.DECLINED
+        );
+
+        invitationRepository.save(invitation);
+
+        Invitation result = invitationService.updateInvitationStatus(
+                1L,
+                InvitationStatus.ACCEPTED
+        );
+
+        assertEquals(InvitationStatus.ACCEPTED, result.getStatus());
+    }
+
     // --------------------------------------------------
     // HELPER METHODS
     // --------------------------------------------------
