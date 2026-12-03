@@ -136,6 +136,8 @@ public class InvitationService {
                         "Invitation not found with ID: " + invitationId
                 ));
 
+        validateStatusTransition(invitation.getStatus(), newStatus);
+
         // Enforce event capacity only when changing to ACCEPTED.
         if (newStatus == InvitationStatus.ACCEPTED
                 && invitation.getStatus() != InvitationStatus.ACCEPTED) {
@@ -162,6 +164,25 @@ public class InvitationService {
         return invitationRepository.update(invitation);
     }
 
+
+    private void validateStatusTransition(
+            InvitationStatus currentStatus,
+            InvitationStatus newStatus) {
+
+        boolean isValidTransition = switch (currentStatus) {
+            case PENDING, ACCEPTED, DECLINED ->
+                    newStatus == InvitationStatus.PENDING
+                            || newStatus == InvitationStatus.ACCEPTED
+                            || newStatus == InvitationStatus.DECLINED;
+
+        };
+
+        if (!isValidTransition) {
+            throw new IllegalArgumentException(
+                    "Invalid invitation status transition."
+            );
+        }
+    }
     // --------------------------------------------------
     // DELETE
     // --------------------------------------------------

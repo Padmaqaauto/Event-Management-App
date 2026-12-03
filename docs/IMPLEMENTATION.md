@@ -191,7 +191,7 @@ Participants can be invited to events, with duplicate invitations prevented.
 
 - [x] Implement invitation acceptance.
 - [x] Implement invitation decline.
-- [ ] Validate invitation status transitions.
+- [x] Validate invitation status transitions.
 - [x] Calculate accepted participant count.
 - [ ] Implement available spots calculation.
 - [x] Prevent event overbooking.
