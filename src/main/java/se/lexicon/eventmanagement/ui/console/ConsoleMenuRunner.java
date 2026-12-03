@@ -78,9 +78,7 @@ public class ConsoleMenuRunner {
                         "Participant event views are not implemented yet."
                 );
 
-                case "10" -> IO.println(
-                        "Attendance lists are not implemented yet."
-                );
+                case "10" -> displayAttendanceList();
 
                 case "11" -> displayAllParticipants();
 
@@ -359,6 +357,86 @@ public class ConsoleMenuRunner {
             IO.println("Invitation status update failed: " + e.getMessage());
         }
     }
+
+
+// --------------------------------------------------
+// ATTENDANCE LIST
+// --------------------------------------------------
+
+    private void displayAttendanceList() {
+
+        IO.println();
+        IO.println("========== Event Attendance List ==========");
+
+        try {
+
+            // Step 1: Get the event ID
+            String eventIdInput =
+                    menu.readInput("Enter Event ID:");
+
+            long eventId = Long.parseLong(eventIdInput);
+
+            // Step 2: Find the event
+            Optional<Event> eventOptional =
+                    eventService.getEventById(eventId);
+
+            if (eventOptional.isEmpty()) {
+                IO.println("Event not found with ID: " + eventId);
+                return;
+            }
+
+            Event event = eventOptional.get();
+
+            // Step 3: Retrieve invitations and filter accepted ones
+            List<Invitation> acceptedInvitations =
+                    invitationService.getInvitationsByEventId(eventId)
+                            .stream()
+                            .filter(invitation ->
+                                    invitation.getStatus() == InvitationStatus.ACCEPTED)
+                            .toList();
+
+            // Step 4: Check whether any participants have accepted
+            if (acceptedInvitations.isEmpty()) {
+                IO.println("No accepted participants found for this event.");
+                return;
+            }
+
+            // Step 5: Display event information
+            IO.println();
+            IO.println("Event: " + event.getTitle());
+            IO.println("Event ID: " + event.getId());
+            IO.println("Location: " + event.getLocation());
+
+            IO.println();
+            IO.println("========== Accepted Participants ==========");
+
+            // Step 6: Display accepted participants
+            for (Invitation invitation : acceptedInvitations) {
+
+                Participant participant = invitation.getParticipant();
+
+                IO.println("-------------------------------------------");
+                IO.println("Participant ID: " + participant.getId());
+                IO.println("Name: " + participant.getParticipantName());
+                IO.println("Email: " + participant.getEmail());
+                IO.println("Phone: " + participant.getPhoneNumber());
+            }
+
+            IO.println("-------------------------------------------");
+            IO.println("Total accepted participants: "
+                    + acceptedInvitations.size());
+
+        } catch (NumberFormatException e) {
+
+            IO.println("Please enter a valid numeric event ID.");
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+
+            IO.println("Unable to display attendance list: " + e.getMessage());
+        }
+    }
+
+
     // --------------------------------------------------
     // PARTICIPANT LISTING
     // --------------------------------------------------

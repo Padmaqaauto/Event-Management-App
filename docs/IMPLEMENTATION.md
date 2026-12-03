@@ -230,7 +230,7 @@ A complete invitation workflow with reliable capacity management.
 - [x] Implement participant listing.
 - [x] Implement invitation management.
 - [x] Implement invitation status updates through the console.
-- [ ] Implement attendance list.
+- [x] Implement attendance list.
 - [ ] Implement participant-specific event views.
 - [ ] Handle application exceptions in the console.
 - [ ] Run end-to-end console workflows.
