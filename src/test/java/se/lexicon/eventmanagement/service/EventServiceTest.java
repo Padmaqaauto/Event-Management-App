@@ -228,6 +228,62 @@ class EventServiceTest {
         assertTrue(result.isEmpty());
     }
 
+    // Test 11: Existing event should be returned by ID.
+    @Test
+    void getEventByIdShouldReturnEventWhenIdExists() {
+
+        LocalDateTime now = LocalDateTime.now();
+
+        Event event = new Event(
+                1L,
+                "Java Workshop",
+                "Java training",
+                now.plusDays(2),
+                now.plusDays(2).plusHours(2),
+                "Malmo",
+                25,
+                organizer,
+                now,
+                now
+        );
+
+        eventRepository.setEvents(List.of(event));
+
+        Optional<Event> result = eventService.getEventById(1L);
+
+        assertTrue(result.isPresent());
+        assertEquals("Java Workshop", result.get().getTitle());
+    }
+
+    // Test 12: Missing event ID should return an empty Optional.
+    @Test
+    void getEventByIdShouldReturnEmptyWhenIdDoesNotExist() {
+
+        Optional<Event> result = eventService.getEventById(99L);
+
+        assertTrue(result.isEmpty());
+    }
+
+    // Test 13: Zero ID should throw an exception.
+    @Test
+    void getEventByIdShouldThrowExceptionWhenIdIsZero() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> eventService.getEventById(0L)
+        );
+    }
+
+    // Test 14: Negative ID should throw an exception.
+    @Test
+    void getEventByIdShouldThrowExceptionWhenIdIsNegative() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> eventService.getEventById(-1L)
+        );
+    }
+
     // Helper method to create valid Event objects.
     private Event createEvent(
             String title,
