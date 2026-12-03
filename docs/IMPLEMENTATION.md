@@ -168,8 +168,8 @@ Participant registration and retrieval for individuals and organizations.
 - [x] Define PENDING, ACCEPTED and DECLINED statuses.
 - [x] Create invitations database table.
 - [x] Establish relationships between events and participants.
-- [ ] Implement InvitationRepository.
-- [ ] Implement JdbcInvitationRepository.
+- [x] Implement InvitationRepository.
+- [x] Implement JdbcInvitationRepository.
 - [ ] Implement InvitationService.
 - [ ] Prevent duplicate invitations.
 - [ ] Add DuplicateInvitationException.
