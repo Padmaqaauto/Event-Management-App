@@ -222,12 +222,12 @@ A complete invitation workflow with reliable capacity management.
 
 #### Tasks
 
-- [ ] Implement the main console menu.
+- [x] Implement the main console menu.
 - [x] Integrate EventService.
-- [ ] Integrate ParticipantService.
+- [x] Integrate ParticipantService.
 - [ ] Integrate InvitationService.
 - [x] Implement event listing.
-- [ ] Implement participant listing.
+- [x] Implement participant listing.
 - [ ] Implement invitation management.
 - [ ] Implement attendance list.
 - [ ] Implement participant-specific event views.
