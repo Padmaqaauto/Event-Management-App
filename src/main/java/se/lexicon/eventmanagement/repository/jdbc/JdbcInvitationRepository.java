@@ -2,6 +2,7 @@
 package se.lexicon.eventmanagement.repository.jdbc;
 
 import se.lexicon.eventmanagement.database.DatabaseConnection;
+import se.lexicon.eventmanagement.exception.EventCapacityExceededException;
 import se.lexicon.eventmanagement.model.Event;
 import se.lexicon.eventmanagement.model.Invitation;
 import se.lexicon.eventmanagement.model.InvitationStatus;
@@ -263,6 +264,8 @@ public class JdbcInvitationRepository implements InvitationRepository {
     }
 
     // Update an invitation's status
+
+    // Update an invitation's status using a database transaction
     @Override
     public Invitation update(Invitation invitation) {
 
@@ -278,39 +281,191 @@ public class JdbcInvitationRepository implements InvitationRepository {
             );
         }
 
-        String sql = """
+        if (invitation.getStatus() == null) {
+            throw new IllegalArgumentException(
+                    "Invitation status cannot be null."
+            );
+        }
+
+        long invitationId = invitation.getId();
+        InvitationStatus newStatus = invitation.getStatus();
+
+        String findEventIdSql = """
+                SELECT event_id
+                FROM public.invitations
+                WHERE id = ?
+                """;
+
+        String lockEventSql = """
+                SELECT capacity
+                FROM public.event
+                WHERE id = ?
+                FOR UPDATE
+                """;
+
+        String findCurrentStatusSql = """
+                SELECT status
+                FROM public.invitations
+                WHERE id = ?
+                FOR UPDATE
+                """;
+
+        String countAcceptedSql = """
+                SELECT COUNT(*)
+                FROM public.invitations
+                WHERE event_id = ?
+                AND status = 'ACCEPTED'
+                """;
+
+        String updateSql = """
                 UPDATE public.invitations
                 SET status = ?
                 WHERE id = ?
-                RETURNING id, event_id, participant_id, status, created_at
                 """;
 
-        try (
-                Connection connection = databaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(sql)
-        ) {
+        try (Connection connection =
+                     databaseConnection.getConnection()) {
 
-            statement.setString(1, invitation.getStatus().name());
-            statement.setLong(2, invitation.getId());
+            connection.setAutoCommit(false);
 
-            try (ResultSet resultSet = statement.executeQuery()) {
+            try {
 
-                if (resultSet.next()) {
-                    return mapRow(resultSet);
+                long eventId;
+
+                // Step 1: Find the event belonging to this invitation.
+                try (PreparedStatement statement =
+                             connection.prepareStatement(findEventIdSql)) {
+
+                    statement.setLong(1, invitationId);
+
+                    try (ResultSet resultSet = statement.executeQuery()) {
+
+                        if (!resultSet.next()) {
+                            throw new IllegalArgumentException(
+                                    "Invitation with ID " + invitationId
+                                            + " was not found."
+                            );
+                        }
+
+                        eventId = resultSet.getLong("event_id");
+                    }
                 }
-            }
 
-            throw new IllegalArgumentException(
-                    "Invitation with ID " + invitation.getId()
-                            + " was not found."
-            );
+                int capacity;
+
+                // Step 2: Lock the event row.
+                try (PreparedStatement statement =
+                             connection.prepareStatement(lockEventSql)) {
+
+                    statement.setLong(1, eventId);
+
+                    try (ResultSet resultSet = statement.executeQuery()) {
+
+                        if (!resultSet.next()) {
+                            throw new IllegalStateException(
+                                    "Event with ID " + eventId
+                                            + " was not found."
+                            );
+                        }
+
+                        capacity = resultSet.getInt("capacity");
+                    }
+                }
+
+                InvitationStatus currentStatus;
+
+                // Step 3: Read and lock the invitation row.
+                try (PreparedStatement statement =
+                             connection.prepareStatement(findCurrentStatusSql)) {
+
+                    statement.setLong(1, invitationId);
+
+                    try (ResultSet resultSet = statement.executeQuery()) {
+
+                        if (!resultSet.next()) {
+                            throw new IllegalArgumentException(
+                                    "Invitation with ID " + invitationId
+                                            + " was not found."
+                            );
+                        }
+
+                        currentStatus = InvitationStatus.valueOf(
+                                resultSet.getString("status")
+                        );
+                    }
+                }
+
+                // Step 4: Check capacity when accepting an invitation.
+                if (newStatus == InvitationStatus.ACCEPTED
+                        && currentStatus != InvitationStatus.ACCEPTED) {
+
+                    long acceptedCount;
+
+                    try (PreparedStatement statement =
+                                 connection.prepareStatement(countAcceptedSql)) {
+
+                        statement.setLong(1, eventId);
+
+                        try (ResultSet resultSet = statement.executeQuery()) {
+
+                            resultSet.next();
+                            acceptedCount = resultSet.getLong(1);
+                        }
+                    }
+
+                    if (acceptedCount >= capacity) {
+                        throw new EventCapacityExceededException(
+                                "Event capacity has been reached. "
+                                        + "This invitation cannot be accepted."
+                        );
+                    }
+                }
+
+                // Step 5: Update the invitation status.
+                try (PreparedStatement statement =
+                             connection.prepareStatement(updateSql)) {
+
+                    statement.setString(1, newStatus.name());
+                    statement.setLong(2, invitationId);
+
+                    int rowsUpdated = statement.executeUpdate();
+
+                    if (rowsUpdated == 0) {
+                        throw new IllegalArgumentException(
+                                "Invitation with ID " + invitationId
+                                        + " was not found."
+                        );
+                    }
+                }
+
+                // Step 6: Commit the transaction.
+                connection.commit();
+
+            } catch (SQLException | RuntimeException exception) {
+
+                // Roll back if any operation fails.
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackException) {
+                    exception.addSuppressed(rollbackException);
+                }
+
+                throw exception;
+            }
 
         } catch (SQLException e) {
             throw new IllegalStateException(
                     "Error while updating invitation.", e
             );
         }
+
+        // Retrieve the updated invitation after committing.
+        return findById(invitationId)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Updated invitation could not be retrieved."
+                ));
     }
+
 
     // Delete an invitation by ID
     @Override
