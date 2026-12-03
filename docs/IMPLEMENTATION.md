@@ -231,7 +231,7 @@ A complete invitation workflow with reliable capacity management.
 - [x] Implement invitation management.
 - [x] Implement invitation status updates through the console.
 - [x] Implement attendance list.
-- [ ] Implement participant-specific event views.
+- [x] Implement participant-specific event views.
 - [ ] Handle application exceptions in the console.
 - [ ] Run end-to-end console workflows.
 - [ ] Execute `mvn clean verify`.

@@ -70,13 +70,9 @@ public class ConsoleMenuRunner {
 
                 case "7" -> displayUpcomingEvents();
 
-                case "8" -> IO.println(
-                        "Event participant and invitation views are not implemented yet."
-                );
+                case "8" -> displayParticipantsForEvent();
 
-                case "9" -> IO.println(
-                        "Participant event views are not implemented yet."
-                );
+                case "9" -> displayEventsForParticipant();
 
                 case "10" -> displayAttendanceList();
 
@@ -355,6 +351,162 @@ public class ConsoleMenuRunner {
         } catch (IllegalArgumentException | IllegalStateException e) {
 
             IO.println("Invitation status update failed: " + e.getMessage());
+        }
+    }
+
+
+    // --------------------------------------------------
+    // EVENT PARTICIPANT AND INVITATION LISTING
+    // --------------------------------------------------
+
+    private void displayParticipantsForEvent() {
+
+        IO.println();
+        IO.println("========== Participants and Invitations for Event ==========");
+
+        try {
+
+            // Step 1: Get the event ID
+            String eventIdInput =
+                    menu.readInput("Enter Event ID:");
+
+            long eventId = Long.parseLong(eventIdInput);
+
+            // Step 2: Find the event
+            Optional<Event> eventOptional =
+                    eventService.getEventById(eventId);
+
+            if (eventOptional.isEmpty()) {
+                IO.println("Event not found with ID: " + eventId);
+                return;
+            }
+
+            Event event = eventOptional.get();
+
+            // Step 3: Retrieve all invitations for the event
+            List<Invitation> invitations =
+                    invitationService.getInvitationsByEventId(eventId);
+
+            // Step 4: Check whether the event has invitations
+            if (invitations.isEmpty()) {
+                IO.println("No participants have been invited to this event.");
+                return;
+            }
+
+            // Step 5: Display event information
+            IO.println();
+            IO.println("Event ID: " + event.getId());
+            IO.println("Event Title: " + event.getTitle());
+            IO.println("Start Date: " + event.getStartDateTime());
+            IO.println("End Date: " + event.getEndDateTime());
+            IO.println("Location: " + event.getLocation());
+            IO.println("Capacity: " + event.getCapacity());
+
+            IO.println();
+            IO.println("========== Invited Participants ==========");
+
+            // Step 6: Display all invited participants
+            for (Invitation invitation : invitations) {
+
+                Participant participant = invitation.getParticipant();
+
+                IO.println("-------------------------------------------");
+                IO.println("Invitation ID: " + invitation.getId());
+                IO.println("Participant ID: " + participant.getId());
+                IO.println("Participant Name: " + participant.getParticipantName());
+                IO.println("Email: " + participant.getEmail());
+                IO.println("Phone: " + participant.getPhoneNumber());
+                IO.println("Invitation Status: " + invitation.getStatus());
+                IO.println("Invitation Created At: " + invitation.getCreatedAt());
+            }
+
+            IO.println("-------------------------------------------");
+            IO.println("Total invitations: " + invitations.size());
+
+        } catch (NumberFormatException e) {
+
+            IO.println("Please enter a valid numeric event ID.");
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+
+            IO.println("Unable to display event participants: " + e.getMessage());
+        }
+    }
+
+
+    // --------------------------------------------------
+    // PARTICIPANT EVENT LISTING
+    // --------------------------------------------------
+
+    private void displayEventsForParticipant() {
+
+        IO.println();
+        IO.println("========== Events for Participant ==========");
+
+        try {
+
+            // Step 1: Get the participant ID
+            String participantIdInput =
+                    menu.readInput("Enter Participant ID:");
+
+            long participantId = Long.parseLong(participantIdInput);
+
+            // Step 2: Find the participant
+            Optional<Participant> participantOptional =
+                    participantService.getParticipantById(participantId);
+
+            if (participantOptional.isEmpty()) {
+                IO.println("Participant not found with ID: " + participantId);
+                return;
+            }
+
+            Participant participant = participantOptional.get();
+
+            // Step 3: Retrieve invitations for the participant
+            List<Invitation> invitations =
+                    invitationService.getInvitationsByParticipantId(participantId);
+
+            // Step 4: Check whether the participant has invitations
+            if (invitations.isEmpty()) {
+                IO.println("This participant has no event invitations.");
+                return;
+            }
+
+            // Step 5: Display participant information
+            IO.println();
+            IO.println("Participant ID: " + participant.getId());
+            IO.println("Participant Name: " + participant.getParticipantName());
+            IO.println("Email: " + participant.getEmail());
+
+            IO.println();
+            IO.println("========== Invited Events ==========");
+
+            // Step 6: Display event and invitation information
+            for (Invitation invitation : invitations) {
+
+                Event event = invitation.getEvent();
+
+                IO.println("-------------------------------------------");
+                IO.println("Invitation ID: " + invitation.getId());
+                IO.println("Event ID: " + event.getId());
+                IO.println("Event Title: " + event.getTitle());
+                IO.println("Start Date: " + event.getStartDateTime());
+                IO.println("End Date: " + event.getEndDateTime());
+                IO.println("Location: " + event.getLocation());
+                IO.println("Invitation Status: " + invitation.getStatus());
+                IO.println("Invitation Created At: " + invitation.getCreatedAt());
+            }
+
+            IO.println("-------------------------------------------");
+            IO.println("Total invitations: " + invitations.size());
+
+        } catch (NumberFormatException e) {
+
+            IO.println("Please enter a valid numeric participant ID.");
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+
+            IO.println("Unable to display participant events: " + e.getMessage());
         }
     }
 
