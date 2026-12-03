@@ -3,7 +3,9 @@ package se.lexicon.eventmanagement.ui.console;
 import se.lexicon.eventmanagement.database.DatabaseConfig;
 import se.lexicon.eventmanagement.database.DatabaseConnection;
 import se.lexicon.eventmanagement.repository.jdbc.JdbcEventRepository;
+import se.lexicon.eventmanagement.repository.jdbc.JdbcParticipantRepository;
 import se.lexicon.eventmanagement.service.EventService;
+import se.lexicon.eventmanagement.service.ParticipantService;
 
 public class ConsoleApplication {
     private final ConsoleMenuRunner consoleMenuRunner;
@@ -14,12 +16,19 @@ public class ConsoleApplication {
 
         DatabaseConnection databaseConnection = new DatabaseConnection(databaseConfig);
 
+        // Integrate Event service
+
         JdbcEventRepository eventRepository = new JdbcEventRepository(databaseConnection);
 
         EventService eventService = new EventService(eventRepository);
 
+        // Integrate Participant service
 
-        consoleMenuRunner = new ConsoleMenuRunner(eventService);
+        JdbcParticipantRepository participantRepository = new JdbcParticipantRepository(databaseConnection);
+
+        ParticipantService participantService = new ParticipantService(participantRepository);
+
+        consoleMenuRunner = new ConsoleMenuRunner(eventService, participantService);
     }
 
     public void start() {
