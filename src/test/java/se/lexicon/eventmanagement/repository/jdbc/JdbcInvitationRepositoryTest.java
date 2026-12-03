@@ -17,6 +17,14 @@ import se.lexicon.eventmanagement.model.Participant;
 import se.lexicon.eventmanagement.repository.EventRepository;
 import se.lexicon.eventmanagement.repository.ParticipantRepository;
 
+
+import se.lexicon.eventmanagement.exception.EventCapacityExceededException;
+
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
@@ -35,6 +43,7 @@ class JdbcInvitationRepositoryTest {
 
     private Event savedEvent;
     private Participant savedParticipant;
+    private Participant savedSecondParticipant;
 
     @BeforeEach
     void setUp() {
@@ -469,6 +478,125 @@ class JdbcInvitationRepositoryTest {
         );
     }
 
+    @Test
+    void updateShouldRejectAcceptanceWhenEventCapacityIsFull() throws SQLException {
+
+        // Arrange
+            updateEventCapacity(1);
+
+        Invitation firstInvitation = saveInvitation();
+
+        savedSecondParticipant = createAnotherParticipant();
+
+        Invitation secondInvitation = invitationRepository.save(
+                new Invitation(savedEvent, savedSecondParticipant)
+        );
+
+        // Accept the first invitation.
+        firstInvitation.setStatus(InvitationStatus.ACCEPTED);
+        invitationRepository.update(firstInvitation);
+
+        // Attempt to accept the second invitation.
+        secondInvitation.setStatus(InvitationStatus.ACCEPTED);
+
+        // Act and Assert
+        assertThrows(
+                EventCapacityExceededException.class,
+                () -> invitationRepository.update(secondInvitation)
+        );
+
+        // Verify that the second invitation remains PENDING.
+        var found = invitationRepository.findById(secondInvitation.getId());
+
+        assertTrue(found.isPresent());
+        assertEquals(
+                InvitationStatus.PENDING,
+                found.get().getStatus()
+        );
+
+        // Verify that only one invitation is accepted.
+        long acceptedCount = invitationRepository
+                .findByEventId(savedEvent.getId())
+                .stream()
+                .filter(invitation ->
+                        invitation.getStatus() == InvitationStatus.ACCEPTED)
+                .count();
+
+        assertEquals(1, acceptedCount);
+    }
+
+    @Test
+    void updateShouldPreventOverbookingWhenTwoInvitationsAreAcceptedConcurrently()
+            throws Exception {
+
+        // Arrange
+        updateEventCapacity(1);
+
+        savedSecondParticipant = createAnotherParticipant();
+
+        Invitation firstInvitation = saveInvitation();
+
+        Invitation secondInvitation = invitationRepository.save(
+                new Invitation(savedEvent, savedSecondParticipant)
+        );
+
+        firstInvitation.setStatus(InvitationStatus.ACCEPTED);
+        secondInvitation.setStatus(InvitationStatus.ACCEPTED);
+
+        CountDownLatch startSignal = new CountDownLatch(1);
+
+        ExecutorService executor = Executors.newFixedThreadPool(2);
+
+        try {
+
+            Future<Boolean> firstResult = executor.submit(() -> {
+
+                startSignal.await();
+
+                try {
+                    invitationRepository.update(firstInvitation);
+                    return true;
+                } catch (EventCapacityExceededException exception) {
+                    return false;
+                }
+            });
+
+            Future<Boolean> secondResult = executor.submit(() -> {
+
+                startSignal.await();
+
+                try {
+                    invitationRepository.update(secondInvitation);
+                    return true;
+                } catch (EventCapacityExceededException exception) {
+                    return false;
+                }
+            });
+
+            // Release both tasks at approximately the same time.
+            startSignal.countDown();
+
+            // Act
+            boolean firstAccepted = firstResult.get();
+            boolean secondAccepted = secondResult.get();
+
+            // Assert: exactly one acceptance must succeed.
+            assertNotEquals(firstAccepted, secondAccepted);
+
+            long acceptedCount = invitationRepository
+                    .findByEventId(savedEvent.getId())
+                    .stream()
+                    .filter(invitation ->
+                            invitation.getStatus() == InvitationStatus.ACCEPTED)
+                    .count();
+
+            assertEquals(1, acceptedCount);
+
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
     // --------------------------------------------------
     // HELPER METHODS
     // --------------------------------------------------
@@ -525,6 +653,36 @@ class JdbcInvitationRepositoryTest {
         return "invitation-" + UUID.randomUUID() + "@test.com";
     }
 
+    private Participant createAnotherParticipant() {
+
+        IndividualParticipant participant = new IndividualParticipant(
+                uniqueEmail(),
+                "0701234568",
+                "Second",
+                "Participant"
+        );
+
+        return participantRepository.save(participant);
+    }
+
+    private void updateEventCapacity(int capacity) throws SQLException {
+
+        String sql = """
+            UPDATE public.event
+            SET capacity = ?
+            WHERE id = ?
+            """;
+
+        try (Connection connection = databaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setInt(1, capacity);
+            statement.setLong(2, savedEvent.getId());
+
+            statement.executeUpdate();
+        }
+    }
+
     // --------------------------------------------------
     // CLEANUP
     // --------------------------------------------------
@@ -548,6 +706,12 @@ class JdbcInvitationRepositoryTest {
         if (savedParticipant != null) {
 
             participantRepository.deleteById(savedParticipant.getId());
+        }
+
+        // Delete the second test participant, if one was created.
+        if (savedSecondParticipant != null) {
+
+            participantRepository.deleteById(savedSecondParticipant.getId());
         }
     }
 }

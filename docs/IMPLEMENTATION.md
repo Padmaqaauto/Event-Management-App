@@ -196,7 +196,9 @@ Participants can be invited to events, with duplicate invitations prevented.
 - [x] Implement available spots calculation.
 - [x] Prevent event overbooking.
 - [x] Add EventCapacityExceededException.
-- [ ] Implement transactional database operations.
+- [x] Implement transactional database operations.
+- [x] Test transaction rollback when event capacity is exceeded.
+- [x] Test concurrent invitation acceptance to prevent overbooking.
 - [x] Write JUnit tests for invitation status changes.
 - [x] Test capacity restrictions and boundary scenarios.
 
