@@ -193,7 +193,7 @@ Participants can be invited to events, with duplicate invitations prevented.
 - [x] Implement invitation decline.
 - [x] Validate invitation status transitions.
 - [x] Calculate accepted participant count.
-- [ ] Implement available spots calculation.
+- [x] Implement available spots calculation.
 - [x] Prevent event overbooking.
 - [x] Add EventCapacityExceededException.
 - [ ] Implement transactional database operations.

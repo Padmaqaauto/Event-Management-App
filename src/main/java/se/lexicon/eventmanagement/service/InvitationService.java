@@ -197,4 +197,27 @@ public class InvitationService {
 
         return invitationRepository.deleteById(id);
     }
+
+    public int getAvailableSpots(Event event) {
+
+        if (event == null || event.getId() <= 0) {
+            throw new IllegalArgumentException(
+                    "A valid, persisted event is required."
+            );
+        }
+
+        long acceptedCount = invitationRepository
+                .findByEventId(event.getId())
+                .stream()
+                .filter(invitation ->
+                        invitation.getStatus() == InvitationStatus.ACCEPTED
+                )
+                .count();
+
+        long availableSpots = event.getCapacity() - acceptedCount;
+
+        return (int) Math.max(0, availableSpots);
+    }
+
 }
+

@@ -502,6 +502,111 @@ class InvitationServiceTest {
         assertEquals(InvitationStatus.ACCEPTED, result.getStatus());
     }
 
+
+    // --------------------------------------------------
+    // AVAILABLE SPOTS
+    // --------------------------------------------------
+
+    @Test
+    void getAvailableSpotsShouldReturnFullCapacityWhenNoInvitationsExist() {
+
+        Event event = createEvent(10);
+
+        int result = invitationService.getAvailableSpots(event);
+
+        assertEquals(10, result);
+    }
+
+    @Test
+    void getAvailableSpotsShouldCountOnlyAcceptedInvitations() {
+
+        Event event = createEvent(10);
+
+        invitationRepository.save(createInvitation(
+                1L, event, createParticipant(1L),
+                InvitationStatus.ACCEPTED
+        ));
+
+        invitationRepository.save(createInvitation(
+                2L, event, createParticipant(2L),
+                InvitationStatus.ACCEPTED
+        ));
+
+        invitationRepository.save(createInvitation(
+                3L, event, createParticipant(3L),
+                InvitationStatus.ACCEPTED
+        ));
+
+        invitationRepository.save(createInvitation(
+                4L, event, createParticipant(4L),
+                InvitationStatus.PENDING
+        ));
+
+        invitationRepository.save(createInvitation(
+                5L, event, createParticipant(5L),
+                InvitationStatus.DECLINED
+        ));
+
+        int result = invitationService.getAvailableSpots(event);
+
+        assertEquals(7, result);
+    }
+
+    @Test
+    void getAvailableSpotsShouldReturnZeroWhenEventIsFull() {
+
+        Event event = createEvent(3);
+
+        for (long id = 1; id <= 3; id++) {
+            invitationRepository.save(createInvitation(
+                    id, event, createParticipant(id),
+                    InvitationStatus.ACCEPTED
+            ));
+        }
+
+        int result = invitationService.getAvailableSpots(event);
+
+        assertEquals(0, result);
+    }
+
+    @Test
+    void getAvailableSpotsShouldNeverReturnNegativeValue() {
+
+        Event event = createEvent(2);
+
+        for (long id = 1; id <= 3; id++) {
+            invitationRepository.save(createInvitation(
+                    id, event, createParticipant(id),
+                    InvitationStatus.ACCEPTED
+            ));
+        }
+
+        int result = invitationService.getAvailableSpots(event);
+
+        assertEquals(0, result);
+    }
+
+    @Test
+    void getAvailableSpotsShouldThrowExceptionWhenEventIsNull() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> invitationService.getAvailableSpots(null)
+        );
+    }
+
+    @Test
+    void getAvailableSpotsShouldThrowExceptionWhenEventIsNotPersisted() {
+
+        Event event = createNewEvent();
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> invitationService.getAvailableSpots(event)
+        );
+    }
+
+
     // --------------------------------------------------
     // HELPER METHODS
     // --------------------------------------------------
