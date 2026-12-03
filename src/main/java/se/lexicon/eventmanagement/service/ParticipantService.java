@@ -1,14 +1,15 @@
 
 package se.lexicon.eventmanagement.service;
 
-import se.lexicon.eventmanagement.model.IndividualParticipant;
-import se.lexicon.eventmanagement.model.OrganizationParticipant;
 import se.lexicon.eventmanagement.model.Participant;
 import se.lexicon.eventmanagement.repository.ParticipantRepository;
 
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Handles participant registration and management.
+ */
 public class ParticipantService {
 
     private final ParticipantRepository participantRepository;
@@ -24,51 +25,34 @@ public class ParticipantService {
         this.participantRepository = participantRepository;
     }
 
-    public IndividualParticipant registerIndividual(
-            IndividualParticipant participant) {
+    // --------------------------------------------------
+    // REGISTRATION
+    // --------------------------------------------------
+
+    public Participant registerParticipant(Participant participant) {
 
         if (participant == null) {
             throw new IllegalArgumentException(
-                    "Individual participant cannot be null."
+                    "Participant cannot be null."
             );
         }
 
         return participantRepository.save(participant);
     }
 
-    public OrganizationParticipant registerOrganization(
-            OrganizationParticipant participant) {
+    // --------------------------------------------------
+    // RETRIEVAL
+    // --------------------------------------------------
 
-        if (participant == null) {
-            throw new IllegalArgumentException(
-                    "Organization participant cannot be null."
-            );
-        }
-
-        return participantRepository.save(participant);
-    }
-
-
-    public Optional<IndividualParticipant> getIndividualById(long id) {
+    public Optional<Participant> getParticipantById(long id) {
 
         if (id <= 0) {
             throw new IllegalArgumentException(
-                    "Individual participant ID must be greater than zero."
+                    "Participant ID must be greater than zero."
             );
         }
 
-        return participantRepository.findIndividualById(id);
-    }
-
-    public Optional<OrganizationParticipant> getOrganizationById(long id) {
-
-        if (id <= 0) {
-            throw new IllegalArgumentException(
-                    "Organization participant ID must be greater than zero."
-            );
-        }
-
-        return participantRepository.findOrganizationById(id);
+        return participantRepository.findById(id);
     }
 
     public List<Participant> getAllParticipants() {
@@ -76,4 +60,33 @@ public class ParticipantService {
         return participantRepository.findAll();
     }
 
+    // --------------------------------------------------
+    // UPDATE
+    // --------------------------------------------------
+
+    public Participant updateParticipant(Participant participant) {
+
+        if (participant == null) {
+            throw new IllegalArgumentException(
+                    "Participant cannot be null."
+            );
+        }
+
+        return participantRepository.update(participant);
+    }
+
+    // --------------------------------------------------
+    // DELETE
+    // --------------------------------------------------
+
+    public boolean deleteParticipant(long id) {
+
+        if (id <= 0) {
+            throw new IllegalArgumentException(
+                    "Participant ID must be greater than zero."
+            );
+        }
+
+        return participantRepository.deleteById(id);
+    }
 }
