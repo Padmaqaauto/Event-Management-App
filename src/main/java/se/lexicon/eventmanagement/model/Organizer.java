@@ -32,6 +32,7 @@ public class Organizer {
         if(!email.contains("@") || !email.contains(".")) {
             throw new IllegalArgumentException("Please enter a valid email address.");
         }
+        this.email = email;
     }
 
     // constructor for organizer retrieved from the database

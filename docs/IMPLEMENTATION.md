@@ -201,6 +201,12 @@ Participants can be invited to events, with duplicate invitations prevented.
 - [x] Test concurrent invitation acceptance to prevent overbooking.
 - [x] Write JUnit tests for invitation status changes.
 - [x] Test capacity restrictions and boundary scenarios.
+- [x] Fix Organizer constructor to assign the validated email.
+- [x] Create OrganizerRepository interface.
+- [x] Implement JdbcOrganizerRepository with findById and findAll.
+- [x] Implement OrganizerService for organizer retrieval.
+- [x] Add unit tests for OrganizerService.
+- [x] Add database integration tests for JdbcOrganizerRepository.
 
 **Expected Deliverable:**
 
