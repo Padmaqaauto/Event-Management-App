@@ -1,6 +1,7 @@
 package se.lexicon.eventmanagement.ui.console;
 
 import se.lexicon.eventmanagement.exception.DuplicateInvitationException;
+import se.lexicon.eventmanagement.exception.EventCapacityExceededException;
 import se.lexicon.eventmanagement.model.*;
 import se.lexicon.eventmanagement.service.EventService;
 import se.lexicon.eventmanagement.service.InvitationService;
@@ -65,9 +66,7 @@ public class ConsoleMenuRunner {
 
                 case "5" -> createInvitation();
 
-                case "6" -> IO.println(
-                        "Invitation status updates are not implemented yet."
-                );
+                case "6" -> updateInvitationStatus();
 
                 case "7" -> displayUpcomingEvents();
 
@@ -279,6 +278,87 @@ public class ConsoleMenuRunner {
     }
 
 
+    private void updateInvitationStatus() {
+
+        IO.println();
+        IO.println("========== Update Invitation Status ==========");
+
+        try {
+
+            // Step 1: Get the invitation ID
+            String invitationIdInput =
+                    menu.readInput("Enter Invitation ID:");
+
+            long invitationId = Long.parseLong(invitationIdInput);
+
+            // Step 2: Find the invitation
+            Optional<Invitation> invitationOptional =
+                    invitationService.getInvitationById(invitationId);
+
+            if (invitationOptional.isEmpty()) {
+                IO.println("Invitation not found with ID: " + invitationId);
+                return;
+            }
+
+            Invitation invitation = invitationOptional.get();
+
+            // Step 3: Display invitation details
+            IO.println();
+            IO.println("Invitation found!");
+            IO.println("Invitation ID: " + invitation.getId());
+            IO.println("Event: " + invitation.getEvent().getTitle());
+            IO.println("Participant: "
+                    + invitation.getParticipant().getParticipantName());
+            IO.println("Current Status: " + invitation.getStatus());
+
+            // Preserve the original status for the final message
+            InvitationStatus previousStatus = invitation.getStatus();
+
+            // Step 4: Ask for the new status
+            String statusInput = menu.readInput(
+                    "Enter new status (PENDING, ACCEPTED, DECLINED):"
+            );
+
+            InvitationStatus newStatus;
+
+            try {
+                newStatus = InvitationStatus.valueOf(
+                        statusInput.trim().toUpperCase(java.util.Locale.ROOT)
+                );
+            } catch (IllegalArgumentException e) {
+                IO.println(
+                        "Invalid status. Please enter PENDING, ACCEPTED or DECLINED."
+                );
+                return;
+            }
+
+            // Step 5: Update through the service layer
+            Invitation updatedInvitation =
+                    invitationService.updateInvitationStatus(
+                            invitationId,
+                            newStatus
+                    );
+
+            // Step 6: Display the result
+            IO.println();
+            IO.println("Invitation status updated successfully!");
+            IO.println("Invitation ID: " + updatedInvitation.getId());
+            IO.println("Previous Status: " + previousStatus);
+            IO.println("Updated Status: " + updatedInvitation.getStatus());
+
+        } catch (NumberFormatException e) {
+
+            IO.println("Please enter a valid numeric invitation ID.");
+
+        } catch (EventCapacityExceededException e) {
+
+            IO.println("Status update failed: " + e.getMessage());
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+
+            IO.println("Invitation status update failed: " + e.getMessage());
+        }
+    }
     // --------------------------------------------------
     // PARTICIPANT LISTING
     // --------------------------------------------------
