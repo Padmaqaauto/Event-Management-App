@@ -170,10 +170,10 @@ Participant registration and retrieval for individuals and organizations.
 - [x] Establish relationships between events and participants.
 - [x] Implement InvitationRepository.
 - [x] Implement JdbcInvitationRepository.
-- [ ] Implement InvitationService.
-- [ ] Prevent duplicate invitations.
-- [ ] Add DuplicateInvitationException.
-- [ ] Write JUnit tests for invitation creation.
+- [x] Implement InvitationService.
+- [x] Prevent duplicate invitations.
+- [x] Add DuplicateInvitationException.
+- [x] Write JUnit tests for invitation creation.
 
 **Expected Deliverable:**
 
@@ -189,16 +189,16 @@ Participants can be invited to events, with duplicate invitations prevented.
 
 #### Tasks
 
-- [ ] Implement invitation acceptance.
-- [ ] Implement invitation decline.
+- [x] Implement invitation acceptance.
+- [x] Implement invitation decline.
 - [ ] Validate invitation status transitions.
-- [ ] Calculate accepted participant count.
+- [x] Calculate accepted participant count.
 - [ ] Implement available spots calculation.
-- [ ] Prevent event overbooking.
-- [ ] Add EventCapacityExceededException.
+- [x] Prevent event overbooking.
+- [x] Add EventCapacityExceededException.
 - [ ] Implement transactional database operations.
-- [ ] Write JUnit tests for invitation status changes.
-- [ ] Test capacity restrictions and boundary scenarios.
+- [x] Write JUnit tests for invitation status changes.
+- [x] Test capacity restrictions and boundary scenarios.
 
 **Expected Deliverable:**
 
