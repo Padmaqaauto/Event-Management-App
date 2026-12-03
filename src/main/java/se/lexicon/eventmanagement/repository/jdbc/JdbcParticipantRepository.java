@@ -11,6 +11,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -19,141 +20,78 @@ public class JdbcParticipantRepository implements ParticipantRepository {
 
     private final DatabaseConnection databaseConnection;
 
-    // Constructor
     public JdbcParticipantRepository(DatabaseConnection databaseConnection) {
 
         if (databaseConnection == null) {
             throw new IllegalArgumentException(
-                    "Database Connection cannot be null."
+                    "Database connection cannot be null."
             );
         }
 
         this.databaseConnection = databaseConnection;
     }
 
-
+    // Save an individual or organization participant
     @Override
-    public IndividualParticipant save(IndividualParticipant participant) {
+    public Participant save(Participant participant) {
 
         if (participant == null) {
             throw new IllegalArgumentException(
-                    "Individual participant cannot be null."
+                    "Participant cannot be null."
             );
         }
 
         String sql = """
-            INSERT INTO public.individual_participants
-            (email, phone_number, first_name, last_name)
-            VALUES (?, ?, ?, ?)
-            RETURNING id
-            """;
+                INSERT INTO public.participants
+                (participant_type, email, phone_number,
+                 first_name, last_name, organization_name, contact_person)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                RETURNING id
+                """;
 
         try (
                 Connection connection = databaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(sql)
         ) {
 
-            statement.setString(1, participant.getEmail());
-            statement.setString(2, participant.getPhoneNumber());
-            statement.setString(3, participant.getFirstName());
-            statement.setString(4, participant.getLastName());
+            setParticipantFields(statement, participant, 1);
 
             try (ResultSet resultSet = statement.executeQuery()) {
 
                 if (resultSet.next()) {
-
-                    long generatedId = resultSet.getLong("id");
-
-                    return new IndividualParticipant(
-                            generatedId,
-                            participant.getEmail(),
-                            participant.getPhoneNumber(),
-                            participant.getFirstName(),
-                            participant.getLastName()
+                    return createParticipant(
+                            resultSet.getLong("id"),
+                            participant
                     );
                 }
             }
 
-            throw new SQLException("Individual participant could not be saved.");
+            throw new SQLException("Participant could not be saved.");
 
         } catch (SQLException e) {
 
             throw new IllegalStateException(
-                    "Error while saving individual participant.", e
+                    "Error while saving participant.", e
             );
         }
     }
 
-
+    // Find a participant using its ID
     @Override
-    public OrganizationParticipant save(OrganizationParticipant participant) {
-
-        if (participant == null) {
-            throw new IllegalArgumentException(
-                    "Organization participant cannot be null."
-            );
-        }
-
-        String sql = """
-            INSERT INTO public.organization_participants
-            (email, phone_number, organization_name, contact_person)
-            VALUES (?, ?, ?, ?)
-            RETURNING id
-            """;
-
-        try (
-                Connection connection = databaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(sql)
-        ) {
-
-            statement.setString(1, participant.getEmail());
-            statement.setString(2, participant.getPhoneNumber());
-            statement.setString(3, participant.getOrganizationName());
-            statement.setString(4, participant.getContactPerson());
-
-            try (ResultSet resultSet = statement.executeQuery()) {
-
-                if (resultSet.next()) {
-
-                    long generatedId = resultSet.getLong("id");
-
-                    return new OrganizationParticipant(
-                            generatedId,
-                            participant.getEmail(),
-                            participant.getPhoneNumber(),
-                            participant.getOrganizationName(),
-                            participant.getContactPerson()
-                    );
-                }
-            }
-
-            throw new SQLException(
-                    "Organization participant could not be saved."
-            );
-
-        } catch (SQLException e) {
-
-            throw new IllegalStateException(
-                    "Error while saving organization participant.", e
-            );
-        }
-    }
-
-
-    @Override
-    public Optional<IndividualParticipant> findIndividualById(long id) {
+    public Optional<Participant> findById(long id) {
 
         if (id <= 0) {
             throw new IllegalArgumentException(
-                    "Individual participant ID must be greater than zero."
+                    "Participant ID must be greater than zero."
             );
         }
 
         String sql = """
-            SELECT id, email, phone_number, first_name, last_name
-            FROM public.individual_participants
-            WHERE id = ?
-            """;
+                SELECT id, participant_type, email, phone_number,
+                       first_name, last_name, organization_name, contact_person
+                FROM public.participants
+                WHERE id = ?
+                """;
 
         try (
                 Connection connection = databaseConnection.getConnection();
@@ -165,17 +103,7 @@ public class JdbcParticipantRepository implements ParticipantRepository {
             try (ResultSet resultSet = statement.executeQuery()) {
 
                 if (resultSet.next()) {
-
-                    IndividualParticipant participant =
-                            new IndividualParticipant(
-                                    resultSet.getLong("id"),
-                                    resultSet.getString("email"),
-                                    resultSet.getString("phone_number"),
-                                    resultSet.getString("first_name"),
-                                    resultSet.getString("last_name")
-                            );
-
-                    return Optional.of(participant);
+                    return Optional.of(mapRow(resultSet));
                 }
 
                 return Optional.empty();
@@ -184,121 +112,32 @@ public class JdbcParticipantRepository implements ParticipantRepository {
         } catch (SQLException e) {
 
             throw new IllegalStateException(
-                    "Error while retrieving individual participant.", e
+                    "Error while retrieving participant.", e
             );
         }
     }
 
-    @Override
-    public Optional<OrganizationParticipant> findOrganizationById(long id) {
-
-        if (id <= 0) {
-            throw new IllegalArgumentException(
-                    "Organization participant ID must be greater than zero."
-            );
-        }
-
-        String sql = """
-            SELECT id, email, phone_number, organization_name, contact_person
-            FROM public.organization_participants
-            WHERE id = ?
-            """;
-
-        try (
-                Connection connection = databaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(sql)
-        ) {
-
-            statement.setLong(1, id);
-
-            try (ResultSet resultSet = statement.executeQuery()) {
-
-                if (resultSet.next()) {
-
-                    OrganizationParticipant participant =
-                            new OrganizationParticipant(
-                                    resultSet.getLong("id"),
-                                    resultSet.getString("email"),
-                                    resultSet.getString("phone_number"),
-                                    resultSet.getString("organization_name"),
-                                    resultSet.getString("contact_person")
-                            );
-
-                    return Optional.of(participant);
-                }
-
-                return Optional.empty();
-            }
-
-        } catch (SQLException e) {
-
-            throw new IllegalStateException(
-                    "Error while retrieving organization participant.", e
-            );
-        }
-    }
-
+    // Retrieve all participants
     @Override
     public List<Participant> findAll() {
 
         List<Participant> participants = new ArrayList<>();
 
-        String individualSql = """
-            SELECT id, email, phone_number, first_name, last_name
-            FROM public.individual_participants
-            ORDER BY id
-            """;
+        String sql = """
+                SELECT id, participant_type, email, phone_number,
+                       first_name, last_name, organization_name, contact_person
+                FROM public.participants
+                ORDER BY id
+                """;
 
-        String organizationSql = """
-            SELECT id, email, phone_number, organization_name, contact_person
-            FROM public.organization_participants
-            ORDER BY id
-            """;
+        try (
+                Connection connection = databaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql);
+                ResultSet resultSet = statement.executeQuery()
+        ) {
 
-        try (Connection connection = databaseConnection.getConnection()) {
-
-            // Retrieve individual participants
-            try (
-                    PreparedStatement statement =
-                            connection.prepareStatement(individualSql);
-                    ResultSet resultSet = statement.executeQuery()
-            ) {
-
-                while (resultSet.next()) {
-
-                    IndividualParticipant participant =
-                            new IndividualParticipant(
-                                    resultSet.getLong("id"),
-                                    resultSet.getString("email"),
-                                    resultSet.getString("phone_number"),
-                                    resultSet.getString("first_name"),
-                                    resultSet.getString("last_name")
-                            );
-
-                    participants.add(participant);
-                }
-            }
-
-            // Retrieve organization participants
-            try (
-                    PreparedStatement statement =
-                            connection.prepareStatement(organizationSql);
-                    ResultSet resultSet = statement.executeQuery()
-            ) {
-
-                while (resultSet.next()) {
-
-                    OrganizationParticipant participant =
-                            new OrganizationParticipant(
-                                    resultSet.getLong("id"),
-                                    resultSet.getString("email"),
-                                    resultSet.getString("phone_number"),
-                                    resultSet.getString("organization_name"),
-                                    resultSet.getString("contact_person")
-                            );
-
-                    participants.add(participant);
-                }
+            while (resultSet.next()) {
+                participants.add(mapRow(resultSet));
             }
 
             return participants;
@@ -311,146 +150,80 @@ public class JdbcParticipantRepository implements ParticipantRepository {
         }
     }
 
-
+    // Update an existing participant
     @Override
-    public IndividualParticipant update(IndividualParticipant participant) {
+    public Participant update(Participant participant) {
 
         if (participant == null) {
             throw new IllegalArgumentException(
-                    "Individual participant cannot be null."
+                    "Participant cannot be null."
             );
         }
 
         if (participant.getId() <= 0) {
             throw new IllegalArgumentException(
-                    "Individual participant ID must be greater than zero."
+                    "Participant ID must be greater than zero."
             );
         }
 
         String sql = """
-            UPDATE public.individual_participants
-            SET email = ?,
-                phone_number = ?,
-                first_name = ?,
-                last_name = ?
-            WHERE id = ?
-            RETURNING id
-            """;
+                UPDATE public.participants
+                SET participant_type = ?,
+                    email = ?,
+                    phone_number = ?,
+                    first_name = ?,
+                    last_name = ?,
+                    organization_name = ?,
+                    contact_person = ?
+                WHERE id = ?
+                RETURNING id
+                """;
 
         try (
                 Connection connection = databaseConnection.getConnection();
                 PreparedStatement statement = connection.prepareStatement(sql)
         ) {
 
-            statement.setString(1, participant.getEmail());
-            statement.setString(2, participant.getPhoneNumber());
-            statement.setString(3, participant.getFirstName());
-            statement.setString(4, participant.getLastName());
-            statement.setLong(5, participant.getId());
+            setParticipantFields(statement, participant, 1);
+            statement.setLong(8, participant.getId());
 
             try (ResultSet resultSet = statement.executeQuery()) {
 
                 if (resultSet.next()) {
-
-                    return new IndividualParticipant(
+                    return createParticipant(
                             resultSet.getLong("id"),
-                            participant.getEmail(),
-                            participant.getPhoneNumber(),
-                            participant.getFirstName(),
-                            participant.getLastName()
+                            participant
                     );
                 }
             }
 
             throw new IllegalArgumentException(
-                    "Individual participant with ID "
-                            + participant.getId() + " was not found."
+                    "Participant with ID " + participant.getId()
+                            + " was not found."
             );
 
         } catch (SQLException e) {
 
             throw new IllegalStateException(
-                    "Error while updating individual participant.", e
+                    "Error while updating participant.", e
             );
         }
     }
 
+    // Delete a participant using its ID
     @Override
-    public OrganizationParticipant update(OrganizationParticipant participant) {
-
-        if (participant == null) {
-            throw new IllegalArgumentException(
-                    "Organization participant cannot be null."
-            );
-        }
-
-        if (participant.getId() <= 0) {
-            throw new IllegalArgumentException(
-                    "Organization participant ID must be greater than zero."
-            );
-        }
-
-        String sql = """
-            UPDATE public.organization_participants
-            SET email = ?,
-                phone_number = ?,
-                organization_name = ?,
-                contact_person = ?
-            WHERE id = ?
-            RETURNING id
-            """;
-
-        try (
-                Connection connection = databaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(sql)
-        ) {
-
-            statement.setString(1, participant.getEmail());
-            statement.setString(2, participant.getPhoneNumber());
-            statement.setString(3, participant.getOrganizationName());
-            statement.setString(4, participant.getContactPerson());
-            statement.setLong(5, participant.getId());
-
-            try (ResultSet resultSet = statement.executeQuery()) {
-
-                if (resultSet.next()) {
-
-                    return new OrganizationParticipant(
-                            resultSet.getLong("id"),
-                            participant.getEmail(),
-                            participant.getPhoneNumber(),
-                            participant.getOrganizationName(),
-                            participant.getContactPerson()
-                    );
-                }
-            }
-
-            throw new IllegalArgumentException(
-                    "Organization participant with ID "
-                            + participant.getId() + " was not found."
-            );
-
-        } catch (SQLException e) {
-
-            throw new IllegalStateException(
-                    "Error while updating organization participant.", e
-            );
-        }
-    }
-
-    @Override
-    public boolean deleteIndividualById(long id) {
+    public boolean deleteById(long id) {
 
         if (id <= 0) {
             throw new IllegalArgumentException(
-                    "Individual participant ID must be greater than zero."
+                    "Participant ID must be greater than zero."
             );
         }
 
         String sql = """
-            DELETE FROM public.individual_participants
-            WHERE id = ?
-            """;
+                DELETE FROM public.participants
+                WHERE id = ?
+                """;
 
         try (
                 Connection connection = databaseConnection.getConnection();
@@ -466,43 +239,105 @@ public class JdbcParticipantRepository implements ParticipantRepository {
         } catch (SQLException e) {
 
             throw new IllegalStateException(
-                    "Error while deleting individual participant.", e
+                    "Error while deleting participant.", e
             );
         }
     }
 
-    @Override
-    public boolean deleteOrganizationById(long id) {
+    // Set the common and type-specific participant fields
+    private void setParticipantFields(
+            PreparedStatement statement,
+            Participant participant,
+            int startIndex) throws SQLException {
 
-        if (id <= 0) {
+        if (participant instanceof IndividualParticipant individual) {
+
+            statement.setString(startIndex, "INDIVIDUAL");
+            statement.setString(startIndex + 1, individual.getEmail());
+            statement.setString(startIndex + 2, individual.getPhoneNumber());
+            statement.setString(startIndex + 3, individual.getFirstName());
+            statement.setString(startIndex + 4, individual.getLastName());
+            statement.setNull(startIndex + 5, Types.VARCHAR);
+            statement.setNull(startIndex + 6, Types.VARCHAR);
+
+        } else if (participant instanceof OrganizationParticipant organization) {
+
+            statement.setString(startIndex, "ORGANIZATION");
+            statement.setString(startIndex + 1, organization.getEmail());
+            statement.setString(startIndex + 2, organization.getPhoneNumber());
+            statement.setNull(startIndex + 3, Types.VARCHAR);
+            statement.setNull(startIndex + 4, Types.VARCHAR);
+            statement.setString(startIndex + 5, organization.getOrganizationName());
+            statement.setString(startIndex + 6, organization.getContactPerson());
+
+        } else {
+
             throw new IllegalArgumentException(
-                    "Organization participant ID must be greater than zero."
-            );
-        }
-
-        String sql = """
-            DELETE FROM public.organization_participants
-            WHERE id = ?
-            """;
-
-        try (
-                Connection connection = databaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(sql)
-        ) {
-
-            statement.setLong(1, id);
-
-            int rowsDeleted = statement.executeUpdate();
-
-            return rowsDeleted > 0;
-
-        } catch (SQLException e) {
-
-            throw new IllegalStateException(
-                    "Error while deleting organization participant.", e
+                    "Unsupported participant type."
             );
         }
     }
 
+    // Reconstruct the correct participant subclass after saving
+    private Participant createParticipant(long id, Participant participant) {
 
+        if (participant instanceof IndividualParticipant individual) {
+
+            return new IndividualParticipant(
+                    id,
+                    individual.getEmail(),
+                    individual.getPhoneNumber(),
+                    individual.getFirstName(),
+                    individual.getLastName()
+            );
+
+        } else if (participant instanceof OrganizationParticipant organization) {
+
+            return new OrganizationParticipant(
+                    id,
+                    organization.getEmail(),
+                    organization.getPhoneNumber(),
+                    organization.getOrganizationName(),
+                    organization.getContactPerson()
+            );
+        }
+
+        throw new IllegalArgumentException(
+                "Unsupported participant type."
+        );
+    }
+
+    // Convert a database row into the correct participant subclass
+    private Participant mapRow(ResultSet resultSet) throws SQLException {
+
+        long id = resultSet.getLong("id");
+        String participantType = resultSet.getString("participant_type");
+        String email = resultSet.getString("email");
+        String phoneNumber = resultSet.getString("phone_number");
+
+        if ("INDIVIDUAL".equals(participantType)) {
+
+            return new IndividualParticipant(
+                    id,
+                    email,
+                    phoneNumber,
+                    resultSet.getString("first_name"),
+                    resultSet.getString("last_name")
+            );
+
+        } else if ("ORGANIZATION".equals(participantType)) {
+
+            return new OrganizationParticipant(
+                    id,
+                    email,
+                    phoneNumber,
+                    resultSet.getString("organization_name"),
+                    resultSet.getString("contact_person")
+            );
+        }
+
+        throw new SQLException(
+                "Unknown participant type: " + participantType
+        );
+    }
 }

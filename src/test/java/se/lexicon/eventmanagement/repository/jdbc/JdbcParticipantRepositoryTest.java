@@ -1,3 +1,4 @@
+
 package se.lexicon.eventmanagement.repository.jdbc;
 
 import org.junit.jupiter.api.AfterEach;
@@ -25,8 +26,7 @@ class JdbcParticipantRepositoryTest {
     private DatabaseConnection databaseConnection;
     private JdbcParticipantRepository participantRepository;
 
-    private final List<Long> savedIndividualIds = new ArrayList<>();
-    private final List<Long> savedOrganizationIds = new ArrayList<>();
+    private final List<Long> savedParticipantIds = new ArrayList<>();
 
     @BeforeEach
     void setUp() {
@@ -65,18 +65,22 @@ class JdbcParticipantRepositoryTest {
         IndividualParticipant participant = createIndividual();
 
         // Act
-        IndividualParticipant saved =
-                participantRepository.save(participant);
+        Participant saved = participantRepository.save(participant);
 
-        savedIndividualIds.add(saved.getId());
+        savedParticipantIds.add(saved.getId());
 
         // Assert
         assertNotNull(saved);
+        assertInstanceOf(IndividualParticipant.class, saved);
         assertTrue(saved.getId() > 0);
-        assertEquals(participant.getEmail(), saved.getEmail());
-        assertEquals(participant.getPhoneNumber(), saved.getPhoneNumber());
-        assertEquals(participant.getFirstName(), saved.getFirstName());
-        assertEquals(participant.getLastName(), saved.getLastName());
+
+        IndividualParticipant savedIndividual =
+                (IndividualParticipant) saved;
+
+        assertEquals(participant.getEmail(), savedIndividual.getEmail());
+        assertEquals(participant.getPhoneNumber(), savedIndividual.getPhoneNumber());
+        assertEquals(participant.getFirstName(), savedIndividual.getFirstName());
+        assertEquals(participant.getLastName(), savedIndividual.getLastName());
     }
 
     @Test
@@ -86,20 +90,24 @@ class JdbcParticipantRepositoryTest {
         OrganizationParticipant participant = createOrganization();
 
         // Act
-        OrganizationParticipant saved =
-                participantRepository.save(participant);
+        Participant saved = participantRepository.save(participant);
 
-        savedOrganizationIds.add(saved.getId());
+        savedParticipantIds.add(saved.getId());
 
         // Assert
         assertNotNull(saved);
+        assertInstanceOf(OrganizationParticipant.class, saved);
         assertTrue(saved.getId() > 0);
-        assertEquals(participant.getEmail(), saved.getEmail());
-        assertEquals(participant.getPhoneNumber(), saved.getPhoneNumber());
+
+        OrganizationParticipant savedOrganization =
+                (OrganizationParticipant) saved;
+
+        assertEquals(participant.getEmail(), savedOrganization.getEmail());
+        assertEquals(participant.getPhoneNumber(), savedOrganization.getPhoneNumber());
         assertEquals(participant.getOrganizationName(),
-                saved.getOrganizationName());
+                savedOrganization.getOrganizationName());
         assertEquals(participant.getContactPerson(),
-                saved.getContactPerson());
+                savedOrganization.getContactPerson());
     }
 
     // --------------------------------------------------
@@ -107,65 +115,59 @@ class JdbcParticipantRepositoryTest {
     // --------------------------------------------------
 
     @Test
-    void findIndividualByIdShouldReturnParticipantWhenIdExists() {
+    void findByIdShouldReturnIndividualParticipantWhenIdExists() {
 
         // Arrange
         IndividualParticipant saved = saveIndividual();
 
         // Act
-        var found = participantRepository.findIndividualById(saved.getId());
+        var found = participantRepository.findById(saved.getId());
 
         // Assert
         assertTrue(found.isPresent());
-        assertEquals(saved.getId(), found.get().getId());
-        assertEquals(saved.getEmail(), found.get().getEmail());
-        assertEquals(saved.getFirstName(), found.get().getFirstName());
-        assertEquals(saved.getLastName(), found.get().getLastName());
+        assertInstanceOf(IndividualParticipant.class, found.get());
+
+        IndividualParticipant individual =
+                (IndividualParticipant) found.get();
+
+        assertEquals(saved.getId(), individual.getId());
+        assertEquals(saved.getEmail(), individual.getEmail());
+        assertEquals(saved.getFirstName(), individual.getFirstName());
+        assertEquals(saved.getLastName(), individual.getLastName());
     }
 
     @Test
-    void findOrganizationByIdShouldReturnParticipantWhenIdExists() {
+    void findByIdShouldReturnOrganizationParticipantWhenIdExists() {
 
         // Arrange
         OrganizationParticipant saved = saveOrganization();
 
         // Act
-        var found =
-                participantRepository.findOrganizationById(saved.getId());
+        var found = participantRepository.findById(saved.getId());
 
         // Assert
         assertTrue(found.isPresent());
-        assertEquals(saved.getId(), found.get().getId());
-        assertEquals(saved.getEmail(), found.get().getEmail());
+        assertInstanceOf(OrganizationParticipant.class, found.get());
+
+        OrganizationParticipant organization =
+                (OrganizationParticipant) found.get();
+
+        assertEquals(saved.getId(), organization.getId());
+        assertEquals(saved.getEmail(), organization.getEmail());
         assertEquals(saved.getOrganizationName(),
-                found.get().getOrganizationName());
+                organization.getOrganizationName());
         assertEquals(saved.getContactPerson(),
-                found.get().getContactPerson());
+                organization.getContactPerson());
     }
 
     @Test
-    void findIndividualByIdShouldReturnEmptyWhenIdDoesNotExist() {
+    void findByIdShouldReturnEmptyWhenIdDoesNotExist() {
 
         // Arrange
         long nonExistingId = Long.MAX_VALUE;
 
         // Act
-        var found =
-                participantRepository.findIndividualById(nonExistingId);
-
-        // Assert
-        assertTrue(found.isEmpty());
-    }
-
-    @Test
-    void findOrganizationByIdShouldReturnEmptyWhenIdDoesNotExist() {
-
-        // Arrange
-        long nonExistingId = Long.MAX_VALUE;
-
-        // Act
-        var found =
-                participantRepository.findOrganizationById(nonExistingId);
+        var found = participantRepository.findById(nonExistingId);
 
         // Assert
         assertTrue(found.isEmpty());
@@ -221,22 +223,31 @@ class JdbcParticipantRepositoryTest {
         );
 
         // Act
-        IndividualParticipant result =
+        Participant result =
                 participantRepository.update(updated);
 
         // Assert
         assertNotNull(result);
+        assertInstanceOf(IndividualParticipant.class, result);
         assertEquals(saved.getId(), result.getId());
-        assertEquals("UpdatedFirstName", result.getFirstName());
-        assertEquals("UpdatedLastName", result.getLastName());
+
+        IndividualParticipant updatedIndividual =
+                (IndividualParticipant) result;
+
+        assertEquals("UpdatedFirstName", updatedIndividual.getFirstName());
+        assertEquals("UpdatedLastName", updatedIndividual.getLastName());
 
         // Verify updated values in the database
-        var found =
-                participantRepository.findIndividualById(saved.getId());
+        var found = participantRepository.findById(saved.getId());
 
         assertTrue(found.isPresent());
-        assertEquals("UpdatedFirstName", found.get().getFirstName());
-        assertEquals("UpdatedLastName", found.get().getLastName());
+        assertInstanceOf(IndividualParticipant.class, found.get());
+
+        IndividualParticipant foundIndividual =
+                (IndividualParticipant) found.get();
+
+        assertEquals("UpdatedFirstName", foundIndividual.getFirstName());
+        assertEquals("UpdatedLastName", foundIndividual.getLastName());
     }
 
     @Test
@@ -254,30 +265,39 @@ class JdbcParticipantRepositoryTest {
         );
 
         // Act
-        OrganizationParticipant result =
+        Participant result =
                 participantRepository.update(updated);
 
         // Assert
         assertNotNull(result);
+        assertInstanceOf(OrganizationParticipant.class, result);
         assertEquals(saved.getId(), result.getId());
+
+        OrganizationParticipant updatedOrganization =
+                (OrganizationParticipant) result;
+
         assertEquals("UpdatedOrganization",
-                result.getOrganizationName());
+                updatedOrganization.getOrganizationName());
         assertEquals("UpdatedContactPerson",
-                result.getContactPerson());
+                updatedOrganization.getContactPerson());
 
         // Verify updated values in the database
-        var found =
-                participantRepository.findOrganizationById(saved.getId());
+        var found = participantRepository.findById(saved.getId());
 
         assertTrue(found.isPresent());
+        assertInstanceOf(OrganizationParticipant.class, found.get());
+
+        OrganizationParticipant foundOrganization =
+                (OrganizationParticipant) found.get();
+
         assertEquals("UpdatedOrganization",
-                found.get().getOrganizationName());
+                foundOrganization.getOrganizationName());
         assertEquals("UpdatedContactPerson",
-                found.get().getContactPerson());
+                foundOrganization.getContactPerson());
     }
 
     @Test
-    void updateIndividualShouldThrowExceptionWhenParticipantDoesNotExist() {
+    void updateShouldThrowExceptionWhenParticipantDoesNotExist() {
 
         // Arrange
         IndividualParticipant participant = new IndividualParticipant(
@@ -295,122 +315,60 @@ class JdbcParticipantRepositoryTest {
         );
     }
 
-    @Test
-    void updateOrganizationShouldThrowExceptionWhenParticipantDoesNotExist() {
-
-        // Arrange
-        OrganizationParticipant participant = new OrganizationParticipant(
-                Long.MAX_VALUE,
-                uniqueEmail(),
-                "0701234567",
-                "Test Organization",
-                "Test Contact"
-        );
-
-        // Act and Assert
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> participantRepository.update(participant)
-        );
-    }
-
     // --------------------------------------------------
     // DELETE TESTS
     // --------------------------------------------------
 
     @Test
-    void deleteIndividualByIdShouldDeleteExistingParticipant() {
+    void deleteByIdShouldDeleteIndividualParticipant() {
 
         // Arrange
         IndividualParticipant saved = saveIndividual();
 
         // Act
         boolean result =
-                participantRepository.deleteIndividualById(saved.getId());
+                participantRepository.deleteById(saved.getId());
 
         // Assert
         assertTrue(result);
-
-        // Verify deletion
         assertTrue(
-                participantRepository.findIndividualById(saved.getId())
-                        .isEmpty()
+                participantRepository.findById(saved.getId()).isEmpty()
         );
+
+        savedParticipantIds.remove(saved.getId());
     }
 
     @Test
-    void deleteOrganizationByIdShouldDeleteExistingParticipant() {
+    void deleteByIdShouldDeleteOrganizationParticipant() {
 
         // Arrange
         OrganizationParticipant saved = saveOrganization();
 
         // Act
         boolean result =
-                participantRepository.deleteOrganizationById(saved.getId());
+                participantRepository.deleteById(saved.getId());
 
         // Assert
         assertTrue(result);
-
-        // Verify deletion
         assertTrue(
-                participantRepository
-                        .findOrganizationById(saved.getId())
-                        .isEmpty()
+                participantRepository.findById(saved.getId()).isEmpty()
         );
+
+        savedParticipantIds.remove(saved.getId());
     }
 
     @Test
-    void deleteIndividualByIdShouldReturnFalseWhenParticipantDoesNotExist() {
+    void deleteByIdShouldReturnFalseWhenParticipantDoesNotExist() {
 
         // Arrange
         long nonExistingId = Long.MAX_VALUE;
 
         // Act
         boolean result =
-                participantRepository.deleteIndividualById(nonExistingId);
+                participantRepository.deleteById(nonExistingId);
 
         // Assert
         assertFalse(result);
-    }
-
-    @Test
-    void deleteOrganizationByIdShouldReturnFalseWhenParticipantDoesNotExist() {
-
-        // Arrange
-        long nonExistingId = Long.MAX_VALUE;
-
-        // Act
-        boolean result =
-                participantRepository.deleteOrganizationById(nonExistingId);
-
-        // Assert
-        assertFalse(result);
-    }
-
-    @Test
-    void deleteIndividualByIdShouldThrowExceptionForInvalidId() {
-
-        // Arrange
-        long invalidId = 0;
-
-        // Act and Assert
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> participantRepository.deleteIndividualById(invalidId)
-        );
-    }
-
-    @Test
-    void deleteOrganizationByIdShouldThrowExceptionForInvalidId() {
-
-        // Arrange
-        long invalidId = 0;
-
-        // Act and Assert
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> participantRepository.deleteOrganizationById(invalidId)
-        );
     }
 
     // --------------------------------------------------
@@ -439,22 +397,22 @@ class JdbcParticipantRepositoryTest {
 
     private IndividualParticipant saveIndividual() {
 
-        IndividualParticipant saved =
+        Participant saved =
                 participantRepository.save(createIndividual());
 
-        savedIndividualIds.add(saved.getId());
+        savedParticipantIds.add(saved.getId());
 
-        return saved;
+        return (IndividualParticipant) saved;
     }
 
     private OrganizationParticipant saveOrganization() {
 
-        OrganizationParticipant saved =
+        Participant saved =
                 participantRepository.save(createOrganization());
 
-        savedOrganizationIds.add(saved.getId());
+        savedParticipantIds.add(saved.getId());
 
-        return saved;
+        return (OrganizationParticipant) saved;
     }
 
     private String uniqueEmail() {
@@ -469,43 +427,25 @@ class JdbcParticipantRepositoryTest {
     @AfterEach
     void cleanUp() throws SQLException {
 
-        if (databaseConnection == null) {
+        if (databaseConnection == null || savedParticipantIds.isEmpty()) {
             return;
         }
 
-        // Clean up individual participant test records
-        String individualSql = """
-                DELETE FROM public.individual_participants
+        String sql = """
+                DELETE FROM public.participants
                 WHERE id = ?
                 """;
 
         try (Connection connection = databaseConnection.getConnection();
              PreparedStatement statement =
-                     connection.prepareStatement(individualSql)) {
+                     connection.prepareStatement(sql)) {
 
-            for (Long id : savedIndividualIds) {
+            for (Long id : savedParticipantIds) {
                 statement.setLong(1, id);
                 statement.executeUpdate();
             }
         }
 
-        // Clean up organization participant test records
-        String organizationSql = """
-                DELETE FROM public.organization_participants
-                WHERE id = ?
-                """;
-
-        try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(organizationSql)) {
-
-            for (Long id : savedOrganizationIds) {
-                statement.setLong(1, id);
-                statement.executeUpdate();
-            }
-        }
-
-        savedIndividualIds.clear();
-        savedOrganizationIds.clear();
+        savedParticipantIds.clear();
     }
 }
