@@ -6,6 +6,7 @@ import se.lexicon.eventmanagement.repository.EventRepository;
 import java.time.LocalDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 public class EventService {
     private final EventRepository eventRepository;
@@ -17,6 +18,19 @@ public class EventService {
 
         this.eventRepository = eventRepository;
     }
+
+    // Retrieve an event using its ID
+    public Optional<Event> getEventById(long id) {
+
+        if (id <= 0) {
+            throw new IllegalArgumentException(
+                    "Event ID must be greater than zero."
+            );
+        }
+
+        return eventRepository.findById(id);
+    }
+
 
     public List<Event> getUpcomingEvents() {
 

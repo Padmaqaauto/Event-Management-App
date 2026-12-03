@@ -225,10 +225,10 @@ A complete invitation workflow with reliable capacity management.
 - [x] Implement the main console menu.
 - [x] Integrate EventService.
 - [x] Integrate ParticipantService.
-- [ ] Integrate InvitationService.
+- [x] Integrate InvitationService.
 - [x] Implement event listing.
 - [x] Implement participant listing.
-- [ ] Implement invitation management.
+- [x] Implement invitation management.
 - [ ] Implement attendance list.
 - [ ] Implement participant-specific event views.
 - [ ] Handle application exceptions in the console.
