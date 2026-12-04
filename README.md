@@ -24,6 +24,8 @@ The mandatory application scope is a **console-based Event Management System**. 
 
 A web interface, Spring/Spring MVC, Tomcat deployment, WAR packaging, authentication, authorization, and cross-interface testing are **not required by the original assignment**.
 
+This repository's current deliverable is the standalone console application. Retained `ui.web` source and resource files are non-started, out-of-scope scaffolding; they are not a working required web application.
+
 ## Implemented Console Features
 
 The console menu provides:
@@ -180,6 +182,8 @@ mvn '-Dtest=EventTest,InvitationTest,ParticipantTest,EventServiceTest,Invitation
 ```
 
 See `docs/TEST_PLAN.md` for test scope and execution evidence.
+
+The GitHub Actions workflow sets up JDK 25 and runs `mvn clean verify`, but does not provide a PostgreSQL test service or test-database credentials. In the latest run #146 (2026-12-04 13:39 UTC, commit `a38eb5b`), 196 tests were reported, with 0 failures, 0 errors, and 53 skipped; all skipped tests belong to the four JDBC repository integration suites. Do not interpret skipped JDBC tests as passed. See the test plan for the separate historical local PostgreSQL verification and console smoke-test limitations.
 
 ## 📚 Project Documentation
 
