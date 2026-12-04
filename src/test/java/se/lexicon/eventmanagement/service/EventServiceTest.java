@@ -47,7 +47,116 @@ class EventServiceTest {
         );
     }
 
-    // Test 2: Upcoming events should exclude past events.
+    // Test 2: Create event successfully.
+    @Test
+    void createEventShouldSaveEvent() {
+
+        Event event = createPersistedEvent(1L, "Java Workshop");
+
+        Event result = eventService.createEvent(event);
+
+        assertNotNull(result);
+        assertEquals("Java Workshop", result.getTitle());
+        assertTrue(eventRepository.findById(1L).isPresent());
+    }
+
+    // Test 3: Creating a null event should throw an exception.
+    @Test
+    void createEventShouldThrowExceptionWhenEventIsNull() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> eventService.createEvent(null)
+        );
+    }
+
+    // Test 4: Update event successfully.
+    @Test
+    void updateEventShouldUpdateExistingEvent() {
+
+        Event originalEvent = createPersistedEvent(1L, "Java Workshop");
+        eventRepository.setEvents(List.of(originalEvent));
+
+        Event updatedEvent = createPersistedEvent(1L, "Advanced Java Workshop");
+
+        Event result = eventService.updateEvent(updatedEvent);
+
+        assertEquals("Advanced Java Workshop", result.getTitle());
+        assertEquals(
+                "Advanced Java Workshop",
+                eventRepository.findById(1L).orElseThrow().getTitle()
+        );
+    }
+
+    // Test 5: Updating a null event should throw an exception.
+    @Test
+    void updateEventShouldThrowExceptionWhenEventIsNull() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> eventService.updateEvent(null)
+        );
+    }
+
+    // Test 6: Updating an event with an invalid ID should throw an exception.
+    @Test
+    void updateEventShouldThrowExceptionWhenEventIdIsInvalid() {
+
+        Event event = createEvent(
+                "Java Workshop",
+                LocalDateTime.now().plusDays(2),
+                "Malmö"
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> eventService.updateEvent(event)
+        );
+    }
+
+    // Test 7: Delete an existing event successfully.
+    @Test
+    void deleteEventShouldDeleteExistingEvent() {
+
+        Event event = createPersistedEvent(1L, "Java Workshop");
+        eventRepository.setEvents(List.of(event));
+
+        boolean result = eventService.deleteEvent(1L);
+
+        assertTrue(result);
+        assertTrue(eventRepository.findById(1L).isEmpty());
+    }
+
+    // Test 8: Deleting a non-existing event should return false.
+    @Test
+    void deleteEventShouldReturnFalseWhenEventDoesNotExist() {
+
+        boolean result = eventService.deleteEvent(99L);
+
+        assertFalse(result);
+    }
+
+    // Test 9: Deleting with zero ID should throw an exception.
+    @Test
+    void deleteEventShouldThrowExceptionWhenIdIsZero() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> eventService.deleteEvent(0L)
+        );
+    }
+
+    // Test 10: Deleting with negative ID should throw an exception.
+    @Test
+    void deleteEventShouldThrowExceptionWhenIdIsNegative() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> eventService.deleteEvent(-1L)
+        );
+    }
+
+    // Test 11: Upcoming events should exclude past events.
     @Test
     void getUpcomingEventsShouldReturnOnlyFutureEvents() {
 
@@ -63,9 +172,7 @@ class EventServiceTest {
                 "Malmö"
         );
 
-        eventRepository.setEvents(
-                List.of(pastEvent, futureEvent)
-        );
+        eventRepository.setEvents(List.of(pastEvent, futureEvent));
 
         List<Event> result = eventService.getUpcomingEvents();
 
@@ -73,7 +180,7 @@ class EventServiceTest {
         assertEquals("Future Workshop", result.get(0).getTitle());
     }
 
-    // Test 3: Upcoming events should be sorted chronologically.
+    // Test 12: Upcoming events should be sorted chronologically.
     @Test
     void getUpcomingEventsShouldReturnEventsInChronologicalOrder() {
 
@@ -89,9 +196,7 @@ class EventServiceTest {
                 "Malmö"
         );
 
-        eventRepository.setEvents(
-                List.of(laterEvent, earlierEvent)
-        );
+        eventRepository.setEvents(List.of(laterEvent, earlierEvent));
 
         List<Event> result = eventService.getUpcomingEvents();
 
@@ -100,7 +205,7 @@ class EventServiceTest {
         assertEquals("Later Workshop", result.get(1).getTitle());
     }
 
-    // Test 4: All events should be sorted by start date.
+    // Test 13: All events should be sorted by start date.
     @Test
     void getEventsSortedByStartDateShouldReturnChronologicalOrder() {
 
@@ -122,9 +227,7 @@ class EventServiceTest {
                 "Malmö"
         );
 
-        eventRepository.setEvents(
-                List.of(thirdEvent, firstEvent, secondEvent)
-        );
+        eventRepository.setEvents(List.of(thirdEvent, firstEvent, secondEvent));
 
         List<Event> result = eventService.getEventsSortedByStartDate();
 
@@ -134,7 +237,7 @@ class EventServiceTest {
         assertEquals("Third Workshop", result.get(2).getTitle());
     }
 
-    // Test 5: Only events from the requested location should be returned.
+    // Test 14: Only events from the requested location should be returned.
     @Test
     void getEventsByLocationShouldReturnMatchingEvents() {
 
@@ -150,9 +253,7 @@ class EventServiceTest {
                 "Stockholm"
         );
 
-        eventRepository.setEvents(
-                List.of(malmoEvent, stockholmEvent)
-        );
+        eventRepository.setEvents(List.of(malmoEvent, stockholmEvent));
 
         List<Event> result = eventService.getEventsByLocation("Malmö");
 
@@ -160,7 +261,7 @@ class EventServiceTest {
         assertEquals("Java Workshop", result.get(0).getTitle());
     }
 
-    // Test 6: Location filtering should ignore letter casing.
+    // Test 15: Location filtering should ignore letter casing.
     @Test
     void getEventsByLocationShouldIgnoreCase() {
 
@@ -178,7 +279,7 @@ class EventServiceTest {
         assertEquals("Java Workshop", result.get(0).getTitle());
     }
 
-    // Test 7: Location filtering should trim surrounding spaces.
+    // Test 16: Location filtering should trim surrounding spaces.
     @Test
     void getEventsByLocationShouldTrimInput() {
 
@@ -190,14 +291,13 @@ class EventServiceTest {
 
         eventRepository.setEvents(List.of(event));
 
-        List<Event> result =
-                eventService.getEventsByLocation("  Malmö  ");
+        List<Event> result = eventService.getEventsByLocation("  Malmö  ");
 
         assertEquals(1, result.size());
         assertEquals("Java Workshop", result.get(0).getTitle());
     }
 
-    // Test 8: Null location should throw an exception.
+    // Test 17: Null location should throw an exception.
     @Test
     void getEventsByLocationShouldThrowExceptionWhenLocationIsNull() {
 
@@ -207,7 +307,7 @@ class EventServiceTest {
         );
     }
 
-    // Test 9: Blank location should throw an exception.
+    // Test 18: Blank location should throw an exception.
     @Test
     void getEventsByLocationShouldThrowExceptionWhenLocationIsBlank() {
 
@@ -217,7 +317,7 @@ class EventServiceTest {
         );
     }
 
-    // Test 10: Empty repository result should return an empty list.
+    // Test 19: Empty repository result should return an empty list.
     @Test
     void getUpcomingEventsShouldReturnEmptyListWhenNoEventsExist() {
 
@@ -228,25 +328,11 @@ class EventServiceTest {
         assertTrue(result.isEmpty());
     }
 
-    // Test 11: Existing event should be returned by ID.
+    // Test 20: Existing event should be returned by ID.
     @Test
     void getEventByIdShouldReturnEventWhenIdExists() {
 
-        LocalDateTime now = LocalDateTime.now();
-
-        Event event = new Event(
-                1L,
-                "Java Workshop",
-                "Java training",
-                now.plusDays(2),
-                now.plusDays(2).plusHours(2),
-                "Malmo",
-                25,
-                organizer,
-                now,
-                now
-        );
-
+        Event event = createPersistedEvent(1L, "Java Workshop");
         eventRepository.setEvents(List.of(event));
 
         Optional<Event> result = eventService.getEventById(1L);
@@ -255,7 +341,7 @@ class EventServiceTest {
         assertEquals("Java Workshop", result.get().getTitle());
     }
 
-    // Test 12: Missing event ID should return an empty Optional.
+    // Test 21: Missing event ID should return an empty Optional.
     @Test
     void getEventByIdShouldReturnEmptyWhenIdDoesNotExist() {
 
@@ -264,7 +350,7 @@ class EventServiceTest {
         assertTrue(result.isEmpty());
     }
 
-    // Test 13: Zero ID should throw an exception.
+    // Test 22: Zero ID should throw an exception.
     @Test
     void getEventByIdShouldThrowExceptionWhenIdIsZero() {
 
@@ -274,7 +360,7 @@ class EventServiceTest {
         );
     }
 
-    // Test 14: Negative ID should throw an exception.
+    // Test 23: Negative ID should throw an exception.
     @Test
     void getEventByIdShouldThrowExceptionWhenIdIsNegative() {
 
@@ -284,7 +370,7 @@ class EventServiceTest {
         );
     }
 
-    // Helper method to create valid Event objects.
+    // Helper method to create a new Event object.
     private Event createEvent(
             String title,
             LocalDateTime startDateTime,
@@ -304,10 +390,31 @@ class EventServiceTest {
         );
     }
 
+    // Helper method to create an Event object with a database ID.
+    private Event createPersistedEvent(long id, String title) {
+
+        LocalDateTime now = LocalDateTime.now();
+
+        return new Event(
+                id,
+                title,
+                "Event description",
+                now.plusDays(2),
+                now.plusDays(2).plusHours(2),
+                "Malmö",
+                25,
+                organizer,
+                now,
+                now
+        );
+    }
+
     // Fake repository used instead of the real JDBC repository.
     private static class FakeEventRepository implements EventRepository {
 
         private final List<Event> events = new ArrayList<>();
+
+        private long nextId = 1L;
 
         void setEvents(List<Event> testEvents) {
             events.clear();
@@ -316,8 +423,23 @@ class EventServiceTest {
 
         @Override
         public Event save(Event event) {
-            events.add(event);
-            return event;
+
+            Event savedEvent = new Event(
+                    nextId++,
+                    event.getTitle(),
+                    event.getDescription(),
+                    event.getStartDateTime(),
+                    event.getEndDateTime(),
+                    event.getLocation(),
+                    event.getCapacity(),
+                    event.getOrganizer(),
+                    LocalDateTime.now(),
+                    LocalDateTime.now()
+            );
+
+            events.add(savedEvent);
+
+            return savedEvent;
         }
 
         @Override
@@ -333,17 +455,25 @@ class EventServiceTest {
         }
 
         @Override
-        public Event update(Event event) {
-            throw new UnsupportedOperationException(
-                    "Update is not required in these service tests."
+        public Event update(Event updatedEvent) {
+
+            for (int i = 0; i < events.size(); i++) {
+
+                if (events.get(i).getId() == updatedEvent.getId()) {
+                    events.set(i, updatedEvent);
+                    return updatedEvent;
+                }
+            }
+
+            throw new IllegalArgumentException(
+                    "Event with ID " + updatedEvent.getId() + " was not found."
             );
         }
 
         @Override
         public boolean deleteById(long id) {
-            throw new UnsupportedOperationException(
-                    "Delete is not required in these service tests."
-            );
+
+            return events.removeIf(event -> event.getId() == id);
         }
     }
 }
