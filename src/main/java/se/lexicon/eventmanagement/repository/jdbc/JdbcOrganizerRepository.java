@@ -27,6 +27,49 @@ public class JdbcOrganizerRepository implements OrganizerRepository {
         this.databaseConnection = databaseConnection;
     }
 
+    // Save a new organizer
+    @Override
+    public Organizer save(Organizer organizer) {
+
+        if (organizer == null) {
+            throw new IllegalArgumentException(
+                    "Organizer cannot be null."
+            );
+        }
+
+        String sql = """
+                INSERT INTO public.organizer (name, email)
+                VALUES (?, ?)
+                RETURNING id, created_at, updated_at
+                """;
+
+        try (
+                Connection connection = databaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)
+        ) {
+            statement.setString(1, organizer.getName());
+            statement.setString(2, organizer.getEmail());
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return new Organizer(
+                            resultSet.getLong("id"),
+                            organizer.getName(),
+                            organizer.getEmail(),
+                            resultSet.getTimestamp("created_at").toLocalDateTime(),
+                            resultSet.getTimestamp("updated_at").toLocalDateTime()
+                    );
+                }
+            }
+
+            throw new SQLException("Organizer could not be saved.");
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "Error while saving organizer.", e
+            );
+        }
+    }
+
     // Find an organizer using its ID
     @Override
     public Optional<Organizer> findById(long id) {

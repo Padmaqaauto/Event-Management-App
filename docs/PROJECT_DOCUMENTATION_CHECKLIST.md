@@ -59,6 +59,7 @@
 - [x] Entry point documented.
 - [x] Main menu options documented.
 - [x] Participant registration documented.
+- [x] Organizer registration documented as event setup functionality.
 - [x] Event operations documented.
 - [x] Invitation operations documented.
 - [x] Attendance operations documented.
@@ -73,6 +74,9 @@
 - [x] Event and organizer relationship documented.
 - [x] Event/invitation/participant relationships documented.
 - [x] `InvitationStatus` enum documented.
+- [x] DAO/repository layer class diagram included.
+- [x] Service layer class diagram included.
+- [x] Application layer class diagram included.
 
 ## 8. Testing
 

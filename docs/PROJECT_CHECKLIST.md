@@ -23,6 +23,9 @@
 - [x] `InvitationStatus`.
 - [x] Constructor and field validation.
 - [x] UML documentation reviewed against implementation.
+- [x] DAO/repository layer class diagram.
+- [x] Service layer class diagram.
+- [x] Application layer class diagram.
 
 ## 3. Database
 
@@ -63,6 +66,7 @@
 ## 6. Console Menu
 
 - [x] Main menu and exit.
+- [x] Register organizer required for event setup.
 - [x] Register participant.
 - [x] Create event.
 - [x] Update event.
@@ -95,6 +99,7 @@
 - [x] Requirements aligned to instructor assignment.
 - [x] Implementation plan scope corrected.
 - [x] UML diagram describes actual domain classes.
+- [x] UML includes DAO/repository, service, and application layer class diagrams.
 - [x] Database design uses actual table names.
 - [x] Flowchart is console-only.
 - [x] Test plan removes web requirements.

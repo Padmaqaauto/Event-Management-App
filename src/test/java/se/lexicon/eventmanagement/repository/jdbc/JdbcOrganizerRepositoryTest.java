@@ -47,6 +47,36 @@ class JdbcOrganizerRepositoryTest {
         );
     }
 
+    @Test
+    void saveShouldInsertOrganizerAndReturnGeneratedValues() {
+        Organizer organizer = new Organizer(
+                "Saved Test Organizer",
+                "saved-organizer-" + UUID.randomUUID() + "@test.com"
+        );
+
+        Organizer savedOrganizer = organizerRepository.save(organizer);
+        savedOrganizerIds.add(savedOrganizer.getId());
+
+        assertTrue(savedOrganizer.getId() > 0);
+        assertEquals(organizer.getName(), savedOrganizer.getName());
+        assertEquals(organizer.getEmail(), savedOrganizer.getEmail());
+        assertNotNull(savedOrganizer.getCreatedAt());
+        assertNotNull(savedOrganizer.getUpdatedAt());
+
+        Organizer foundOrganizer = organizerRepository
+                .findById(savedOrganizer.getId())
+                .orElseThrow();
+        assertEquals(savedOrganizer.getEmail(), foundOrganizer.getEmail());
+    }
+
+    @Test
+    void saveShouldRejectNullOrganizer() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> organizerRepository.save(null)
+        );
+    }
+
     // --------------------------------------------------
     // FIND BY ID TESTS
     // --------------------------------------------------

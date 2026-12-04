@@ -101,6 +101,7 @@ Required console scenarios:
 - Text where an ID or capacity is expected is handled without terminating the application.
 - Individual participant registration succeeds.
 - Organization participant registration succeeds.
+- Organizer registration succeeds and returns an ID usable for event creation.
 - Event creation and update validate input.
 - Event deletion asks for confirmation.
 - Duplicate invitation is rejected.

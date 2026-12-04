@@ -39,6 +39,27 @@ class OrganizerServiceTest {
         );
     }
 
+    @Test
+    void registerOrganizerShouldSaveOrganizer() {
+        Organizer organizer = new Organizer("Community Center", "center@example.com");
+
+        Organizer result = organizerService.registerOrganizer(organizer);
+
+        assertNotNull(result);
+        assertEquals("Community Center", result.getName());
+        assertEquals("center@example.com", result.getEmail());
+        assertTrue(result.getId() > 0);
+        assertTrue(fakeOrganizerRepository.findById(result.getId()).isPresent());
+    }
+
+    @Test
+    void registerOrganizerShouldThrowExceptionWhenOrganizerIsNull() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> organizerService.registerOrganizer(null)
+        );
+    }
+
     // --------------------------------------------------
     // GET ORGANIZER BY ID TESTS
     // --------------------------------------------------
@@ -153,6 +174,22 @@ class OrganizerServiceTest {
             implements OrganizerRepository {
 
         private final List<Organizer> organizers = new ArrayList<>();
+
+        private long nextId = 1;
+
+        @Override
+        public Organizer save(Organizer organizer) {
+            LocalDateTime now = LocalDateTime.now();
+            Organizer saved = new Organizer(
+                    nextId++,
+                    organizer.getName(),
+                    organizer.getEmail(),
+                    now,
+                    now
+            );
+            organizers.add(saved);
+            return saved;
+        }
 
         @Override
         public Optional<Organizer> findById(long id) {

@@ -84,6 +84,8 @@ public class ConsoleMenuRunner {
 
                     case "11" -> displayAllParticipants();
 
+                    case "12" -> registerOrganizer();
+
                     case "0" -> {
                         IO.println("Thank you for using Event Management System.");
                         IO.println("Goodbye!");
@@ -97,6 +99,29 @@ public class ConsoleMenuRunner {
                 IO.println("Operation failed: " + e.getMessage());
                 IO.println("Please try again.");
             }
+        }
+    }
+
+
+    private void registerOrganizer() {
+
+        IO.println();
+        IO.println("========== Register Organizer ==========");
+
+        try {
+            String name = menu.readInput("Enter organizer name:");
+            String email = menu.readInput("Enter organizer email:");
+
+            Organizer organizer = organizerService.registerOrganizer(
+                    new Organizer(name, email)
+            );
+
+            IO.println("Organizer registered successfully!");
+            IO.println("Organizer ID: " + organizer.getId());
+            IO.println("Name: " + organizer.getName());
+            IO.println("Email: " + organizer.getEmail());
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            IO.println("Organizer registration failed: " + e.getMessage());
         }
     }
 

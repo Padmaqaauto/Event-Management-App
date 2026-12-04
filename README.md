@@ -39,6 +39,7 @@ The console menu provides:
 9. View Events for a Participant
 10. View Attendance List
 11. View All Participants
+12. Register Organizer
 0. Exit
 
 The implemented domain model uses `Participant`, `IndividualParticipant`, and `OrganizationParticipant`. An organization is represented by organization information stored with an organization participant; the implementation does not require a separate organization CRUD module or organization entity.
