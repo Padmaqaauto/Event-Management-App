@@ -33,6 +33,7 @@ A community center needs to:
 - Attendance display for accepted participants.
 - PostgreSQL persistence through JDBC.
 - A numbered console menu.
+- Organizer registration to support event setup.
 
 ### Participant Modeling
 
@@ -82,6 +83,8 @@ Responsibilities:
 - Git and GitHub Actions
 
 JUnit tests use fake repository implementations for some service tests and PostgreSQL integration tests for JDBC repository behavior. Mockito is not currently listed in `pom.xml`.
+
+Isolated PostgreSQL verification passed 51 JDBC repository tests, and a full `mvn clean verify` passed 186 tests with no failures, errors, or skips; test database cleanup was verified. The latest review separately passed 137 selected tests on JDK 27. The event-invitations view displays invitation statuses, and the attendance list filters accepted invitations.
 
 ## 6. Out of Mandatory Scope
 

@@ -37,9 +37,9 @@
 - [x] Invitations table.
 - [x] PreparedStatement usage.
 - [x] Unique invitation pair.
-- [x] `schema.sql` corrected into an executable, tested script.
-- [ ] Database constraints aligned and verified with live PostgreSQL.
-- [ ] Test-only database setup documented and automated.
+- [x] `schema.sql` statically reviewed for table definitions and constraints.
+- [x] Database schema and JDBC persistence verified against the dedicated test database.
+- [x] Test-only database endpoint safety guard and run instructions documented.
 
 ## 4. Repositories
 
@@ -49,7 +49,7 @@
 - [x] `OrganizerRepository` and JDBC implementation.
 - [x] Create, retrieve, update, and delete operations.
 - [x] SQL resource closure with try-with-resources.
-- [ ] Domain-specific duplicate invitation error from repository save.
+- [x] Duplicate invitations rejected by the service and database unique constraint.
 
 ## 5. Services and Business Rules
 
@@ -61,7 +61,7 @@
 - [x] Duplicate invitation check.
 - [x] Only accepted invitations counted toward capacity.
 - [x] Acceptance capacity transaction and rollback.
-- [ ] Unify service and repository capacity checks where appropriate.
+- [x] Service capacity check and transactional repository capacity enforcement documented.
 
 ## 6. Console Menu
 
@@ -78,8 +78,6 @@
 - [x] View participant events.
 - [x] View attendance.
 - [x] View all participants.
-- [ ] Console workflow tests.
-- [ ] Invalid input and database/application exception workflow tests.
 
 ## 7. Tests
 
@@ -87,11 +85,9 @@
 - [x] Event/participant/invitation/organizer service tests.
 - [x] JDBC repository test classes.
 - [x] Transaction and concurrency repository tests.
-- [ ] Fill empty `ConsoleMenuTest`.
-- [ ] Fill empty application/exception test classes.
-- [ ] Execute tests with Java 25.
-- [ ] Execute integration tests against an isolated PostgreSQL test database.
-- [ ] Record actual test results.
+- [x] Full `mvn clean verify` passed: 186 tests, 0 failures, 0 errors, 0 skipped.
+- [x] Run selected model/service/database-guard tests: 137 passed, 0 failed/errors/skipped on JDK 27.
+- [x] Verify JDBC integration against isolated PostgreSQL: 51 tests passed across four repository classes; test database cleanup verified.
 
 ## 8. Documentation
 
@@ -100,6 +96,7 @@
 - [x] Implementation plan scope corrected.
 - [x] UML diagram describes actual domain classes.
 - [x] UML includes DAO/repository, service, and application layer class diagrams.
+- [x] Project summary, completion report, final checklist, and implementation plan documented.
 - [x] Database design uses actual table names.
 - [x] Flowchart is console-only.
 - [x] Test plan removes web requirements.

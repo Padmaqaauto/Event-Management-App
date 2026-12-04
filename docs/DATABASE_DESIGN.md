@@ -16,7 +16,7 @@ The Java JDBC repositories use the following logical table names:
 | Participant | `public.participants` |
 | Invitation | `public.invitations` |
 
-The repository SQL and domain model are the implementation reference.
+The repository SQL and domain model are the implementation reference. The schema was reviewed statically for this report; it was not applied to a live PostgreSQL database during the final review.
 
 ## 2. Entity Relationships
 
@@ -29,7 +29,7 @@ erDiagram
     ORGANIZER {
         BIGINT id PK
         VARCHAR name
-        VARCHAR email UK
+        VARCHAR email
         TIMESTAMP created_at
         TIMESTAMP updated_at
     }
@@ -48,7 +48,7 @@ erDiagram
     PARTICIPANTS {
         BIGINT id PK
         VARCHAR participant_type
-        VARCHAR email UK
+        VARCHAR email
         VARCHAR phone_number
         VARCHAR first_name
         VARCHAR last_name
@@ -73,7 +73,7 @@ Expected fields:
 
 - `id`: generated primary key.
 - `name`: required.
-- `email`: required and unique.
+- `email`: required; the current schema does not enforce uniqueness.
 - `created_at`, `updated_at`: timestamps.
 
 `public.event.organizer_id` references `public.organizer.id`.
@@ -103,7 +103,7 @@ The event end time must be later than start time.
 |---|---|
 | `id` | Generated primary key |
 | `participant_type` | `INDIVIDUAL` or `ORGANIZATION` |
-| `email` | Required, unique |
+| `email` | Required; not unique in the current schema |
 | `phone_number` | Required by the current model/repository |
 | `first_name` | Required for individuals |
 | `last_name` | Required for individuals |
@@ -127,7 +127,7 @@ This table is intentionally unified; there is no separate `organizations` table 
 Required integrity rules:
 
 - `UNIQUE (event_id, participant_id)` prevents duplicate invitations.
-- The status column should be checked against the three supported values.
+- `chk_invitation_status` checks the three supported status values.
 - Only `ACCEPTED` invitations consume event capacity.
 - The available place count is `capacity - COUNT(ACCEPTED invitations)`.
 
