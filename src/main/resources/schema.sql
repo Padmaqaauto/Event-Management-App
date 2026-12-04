@@ -72,7 +72,43 @@ CREATE TABLE IF NOT EXISTS public.participants (
     first_name         VARCHAR(100),
     last_name          VARCHAR(100),
     organization_name  VARCHAR(150),
-    contact_person     VARCHAR(150)
+    contact_person     VARCHAR(150),
+
+    CONSTRAINT chk_participant_type
+        CHECK (participant_type IN ('INDIVIDUAL', 'ORGANIZATION')),
+
+    CONSTRAINT chk_participant_email
+        CHECK (
+            btrim(email) <> ''
+            AND POSITION('@' IN email) > 0
+            AND POSITION('.' IN email) > 0
+        ),
+
+    CONSTRAINT chk_participant_phone
+        CHECK (btrim(phone_number) <> ''),
+
+    CONSTRAINT chk_participant_details
+        CHECK (
+            (
+                participant_type = 'INDIVIDUAL'
+                AND first_name IS NOT NULL
+                AND btrim(first_name) <> ''
+                AND last_name IS NOT NULL
+                AND btrim(last_name) <> ''
+                AND organization_name IS NULL
+                AND contact_person IS NULL
+            )
+            OR
+            (
+                participant_type = 'ORGANIZATION'
+                AND organization_name IS NOT NULL
+                AND btrim(organization_name) <> ''
+                AND contact_person IS NOT NULL
+                AND btrim(contact_person) <> ''
+                AND first_name IS NULL
+                AND last_name IS NULL
+            )
+        )
 );
 
 -- ----------------------------------------------------------------------------
