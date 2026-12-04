@@ -34,6 +34,8 @@ A community center needs to:
 - PostgreSQL persistence through JDBC.
 - A numbered console menu.
 - Organizer registration to support event setup.
+- Option 7 displays upcoming events sorted by `Event::getStartDateTime`, including available spots calculated from accepted invitations.
+- Option 8 filters event invitations by `ALL`, `PENDING`, `ACCEPTED`, or `DECLINED`.
 
 ### Participant Modeling
 
@@ -84,7 +86,9 @@ Responsibilities:
 
 JUnit tests use fake repository implementations for some service tests and PostgreSQL integration tests for JDBC repository behavior. Mockito is not currently listed in `pom.xml`.
 
-Isolated PostgreSQL verification passed 51 JDBC repository tests, and a full `mvn clean verify` passed 186 tests with no failures, errors, or skips; test database cleanup was verified. The latest review separately passed 137 selected tests on JDK 27. The event-invitations view displays invitation statuses, and the attendance list filters accepted invitations.
+Upcoming events are ordered by `LocalDateTime`, which compares both calendar date and time; the console displays the order returned by `EventService`. Existing sorting tests verify order across different dates. A direct same-date/different-time sorting test was not identified, which is a test-coverage gap rather than a missing sorting implementation.
+
+**Historical local verification during available-spots implementation (PR #46; exact local execution date not independently recorded):** `mvn clean verify` reported 196 passed, 0 failures, 0 errors, and 0 skipped against the isolated PostgreSQL test database. **Latest GitHub Actions run #146 (2026-12-04 13:39 UTC, commit `a38eb5b`):** 196 tests reported, 0 failures, 0 errors, and 53 skipped; the skipped tests are all from the four JDBC repository integration suites because the workflow does not provide a PostgreSQL test service/configuration.
 
 ## 6. Out of Mandatory Scope
 
