@@ -11,7 +11,7 @@ flowchart TD
     E --> F[Display numbered menu]
     F --> G{Read menu choice}
     G -->|0| H([Exit])
-    G -->|1-11| I[Run selected console operation]
+    G -->|1-12| I[Run selected console operation]
     I --> J{Recoverable error?}
     J -->|Yes| K[Display error]
     J -->|No| L[Display result]
@@ -19,7 +19,26 @@ flowchart TD
     L --> F
 ```
 
-## 2. Participant Registration
+## 2. Organizer Registration
+
+Organizer registration is an application setup operation that provides the organizer ID required when creating an event.
+
+```mermaid
+flowchart TD
+    A([Start]) --> B[Read organizer name and email]
+    B --> C[Construct Organizer]
+    C --> D{Organizer details valid?}
+    D -->|No| E[Display validation error]
+    D -->|Yes| F[OrganizerService.registerOrganizer]
+    F --> G[OrganizerRepository.save]
+    G --> H[JdbcOrganizerRepository]
+    H --> I[(PostgreSQL organizer table)]
+    I --> J[Return organizer with generated ID]
+    J --> K[Display ID and organizer details]
+    E --> A
+```
+
+## 3. Participant Registration
 
 ```mermaid
 flowchart TD
@@ -34,23 +53,24 @@ flowchart TD
     I --> J[Display result]
 ```
 
-## 3. Event Creation
+## 4. Event Creation
 
 ```mermaid
 flowchart TD
     A([Start]) --> B[Read event fields]
-    B --> C[Select existing organizer ID]
-    C --> D[Construct Event]
-    D --> E{Title, dates, location, capacity, organizer valid?}
-    E -->|No| F[Display validation error]
-    E -->|Yes| G[EventService.createEvent]
-    G --> H[JdbcEventRepository.save]
-    H --> I[(PostgreSQL event table)]
-    I --> J[Display event ID and details]
-    F --> A
+    B --> C[Register organizer first if none exists]
+    C --> D[Select existing organizer ID]
+    D --> E[Construct Event]
+    E --> F{Title, dates, location, capacity, organizer valid?}
+    F -->|No| G[Display validation error]
+    F -->|Yes| H[EventService.createEvent]
+    H --> I[JdbcEventRepository.save]
+    I --> J[(PostgreSQL event table)]
+    J --> K[Display event ID and details]
+    G --> A
 ```
 
-## 4. Invitation Creation
+## 5. Invitation Creation
 
 ```mermaid
 flowchart TD
@@ -70,7 +90,7 @@ flowchart TD
     I --> A
 ```
 
-## 5. Invitation Status Update
+## 6. Invitation Status Update
 
 ```mermaid
 flowchart TD
@@ -95,7 +115,7 @@ flowchart TD
     Q --> A
 ```
 
-## 6. Listing and Attendance
+## 7. Listing and Attendance
 
 ```mermaid
 flowchart TD

@@ -37,6 +37,7 @@ Implementation is carried out incrementally. Each major feature is developed, te
 - [x] Define the initial application architecture.
 - [x] Review the application flowchart.
 - [x] Review the UML domain model.
+- [x] Document DAO/repository, service, and application layer class diagrams.
 - [x] Review the database design.
 - [x] Confirm the main business rules.
 - [x] Confirm that the console application is the mandatory delivery scope.
@@ -47,7 +48,7 @@ Implementation is carried out incrementally. Each major feature is developed, te
 - Project overview
 - Requirements
 - Application flowchart
-- UML domain model
+- UML domain model, including DAO/repository, service, and application layer class diagrams
 - Database design
 
 ---
@@ -252,6 +253,7 @@ Implementation is carried out incrementally. Each major feature is developed, te
 ### Implemented Menu Operations
 
 - [x] Register participant.
+- [x] Register organizer for event setup.
 - [x] Create event.
 - [x] Update event.
 - [x] Delete event.
@@ -262,7 +264,6 @@ Implementation is carried out incrementally. Each major feature is developed, te
 - [x] View events for a participant.
 - [x] View attendance.
 - [x] View all participants.
-- [x] Register organizer for event setup.
 - [x] Exit normally.
 
 ### Verification
