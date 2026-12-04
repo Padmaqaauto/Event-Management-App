@@ -34,7 +34,7 @@ The console menu provides:
 4. Delete Event
 5. Invite Participant to Event
 6. Update Invitation Status
-7. View Upcoming Events
+7. View Upcoming Events (including available spots)
 8. View Participants and Invitations for an Event
 9. View Events for a Participant
 10. View Attendance List
