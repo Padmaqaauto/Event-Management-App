@@ -262,6 +262,7 @@ Implementation is carried out incrementally. Each major feature is developed, te
 - [x] View events for a participant.
 - [x] View attendance.
 - [x] View all participants.
+- [x] Register organizer for event setup.
 - [x] Exit normally.
 
 ### Verification

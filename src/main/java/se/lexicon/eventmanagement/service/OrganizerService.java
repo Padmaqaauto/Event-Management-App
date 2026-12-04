@@ -21,6 +21,17 @@ public class OrganizerService {
         this.organizerRepository = organizerRepository;
     }
 
+    public Organizer registerOrganizer(Organizer organizer) {
+
+        if (organizer == null) {
+            throw new IllegalArgumentException(
+                    "Organizer cannot be null."
+            );
+        }
+
+        return organizerRepository.save(organizer);
+    }
+
     // Retrieve an organizer by ID
     public Optional<Organizer> getOrganizerById(long id) {
 

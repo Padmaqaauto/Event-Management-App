@@ -22,6 +22,7 @@ public class ConsoleMenu {
         IO.println("9. View Events for a Participant");
         IO.println("10. View Attendance List");
         IO.println("11. View All Participants");
+        IO.println("12. Register Organizer");
         IO.println("0. Exit");
     }
 
