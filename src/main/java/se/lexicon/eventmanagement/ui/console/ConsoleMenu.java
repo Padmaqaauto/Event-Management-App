@@ -27,11 +27,21 @@ public class ConsoleMenu {
 
     public String readChoice() {
         IO.println("Select an option:");
+
+        if (!scanner.hasNextLine()) {
+            return "0";
+        }
+
         return scanner.nextLine().trim();
     }
 
     public String readInput(String prompt) {
         IO.println(prompt);
+
+        if (!scanner.hasNextLine()) {
+            throw new IllegalStateException("Console input is no longer available.");
+        }
+
         return scanner.nextLine().trim();
     }
 }
