@@ -30,6 +30,7 @@
 - [x] Collections and streams are used in service operations.
 - [x] Upcoming events are filtered and sorted.
 - [x] Accepted invitations are counted for capacity and attendance.
+- [x] Event invitations can be filtered by all statuses, pending, accepted, or declined.
 - [x] `InvitationService.getAvailableSpots()` calculates available places and has unit coverage.
 
 ## SQL and JDBC

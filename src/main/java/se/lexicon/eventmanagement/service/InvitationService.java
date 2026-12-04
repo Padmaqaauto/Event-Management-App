@@ -100,6 +100,27 @@ public class InvitationService {
         return invitationRepository.findByEventId(eventId);
     }
 
+    public List<Invitation> filterInvitationsByStatus(
+            List<Invitation> invitations,
+            InvitationStatus status) {
+
+        if (invitations == null) {
+            throw new IllegalArgumentException(
+                    "Invitations cannot be null."
+            );
+        }
+
+        if (status == null) {
+            throw new IllegalArgumentException(
+                    "Invitation status cannot be null."
+            );
+        }
+
+        return invitations.stream()
+                .filter(invitation -> invitation.getStatus() == status)
+                .toList();
+    }
+
     public List<Invitation> getInvitationsByParticipantId(long participantId) {
 
         if (participantId <= 0) {
@@ -220,4 +241,3 @@ public class InvitationService {
     }
 
 }
-

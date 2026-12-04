@@ -47,6 +47,7 @@ Mockito is not currently configured in `pom.xml`.
 - New invitations start as `PENDING`.
 - Valid enum values.
 - Status updates.
+- Filtering event invitations by each supported status and preserving the all-status listing.
 - Duplicate invitation rejection.
 - Capacity available/full behavior.
 - Already-accepted invitation behavior.

@@ -42,6 +42,8 @@ The console menu provides:
 12. Register Organizer
 0. Exit
 
+Option 8, **View Participants and Invitations for an Event**, offers filters for all invitations or only `PENDING`, `ACCEPTED`, or `DECLINED` invitations.
+
 The implemented domain model uses `Participant`, `IndividualParticipant`, and `OrganizationParticipant`. An organization is represented by organization information stored with an organization participant; the implementation does not require a separate organization CRUD module or organization entity.
 
 ## Architecture

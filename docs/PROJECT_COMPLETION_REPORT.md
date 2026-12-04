@@ -35,7 +35,7 @@ Isolated PostgreSQL verification passed all four JDBC repository integration tes
 | 5 | Invite Participant to Event | `createInvitation()` resolves the event and participant and calls `InvitationService.createInvitation()`, which rejects duplicates. |
 | 6 | Update Invitation Status | `updateInvitationStatus()` reads an invitation ID and supported status, then calls `InvitationService.updateInvitationStatus()`. |
 | 7 | View Upcoming Events | `displayUpcomingEvents()` calls `EventService.getUpcomingEvents()` and displays the chronologically sorted future events. |
-| 8 | View Participants and Invitations for an Event | `displayParticipantsForEvent()` retrieves invitations for the event and displays participants and their response statuses. |
+| 8 | View Participants and Invitations for an Event | `displayParticipantsForEvent()` retrieves invitations once, offers `ALL`, `PENDING`, `ACCEPTED`, and `DECLINED` filters through `InvitationService.filterInvitationsByStatus()`, and displays matching participant information and invitation status. |
 | 9 | View Events for a Participant | `displayEventsForParticipant()` retrieves invitations for the participant and displays the associated events. |
 | 10 | View Attendance List | `displayAttendanceList()` selects accepted invitations for an event and displays the attendee list. |
 | 11 | View All Participants | `displayAllParticipants()` calls `ParticipantService.getAllParticipants()` and displays each participant type and details. |
@@ -83,7 +83,7 @@ Goodbye!
 - `InvitationService.updateInvitationStatus()` and `getAvailableSpots()` count accepted invitations with stream filters.
 - `InvitationService.getAvailableSpots()` calculates remaining capacity and is covered by `InvitationServiceTest`.
 - Console option 10 filters attendance to accepted invitations.
-- Option 8 displays invitation statuses, and option 10 filters accepted attendance.
+- Option 8 filters invitations by `ALL`, `PENDING`, `ACCEPTED`, or `DECLINED`; option 10 filters accepted attendance.
 
 ## 6. PostgreSQL and JDBC
 

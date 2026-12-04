@@ -232,6 +232,90 @@ class InvitationServiceTest {
     }
 
     @Test
+    void filterInvitationsByStatusShouldReturnPendingInvitations() {
+        List<Invitation> invitations = createInvitationsForEachStatus();
+
+        List<Invitation> result = invitationService.filterInvitationsByStatus(
+                invitations,
+                InvitationStatus.PENDING
+        );
+
+        assertEquals(List.of(invitations.get(0)), result);
+    }
+
+    @Test
+    void filterInvitationsByStatusShouldReturnAcceptedInvitations() {
+        List<Invitation> invitations = createInvitationsForEachStatus();
+
+        List<Invitation> result = invitationService.filterInvitationsByStatus(
+                invitations,
+                InvitationStatus.ACCEPTED
+        );
+
+        assertEquals(List.of(invitations.get(1)), result);
+    }
+
+    @Test
+    void filterInvitationsByStatusShouldReturnDeclinedInvitations() {
+        List<Invitation> invitations = createInvitationsForEachStatus();
+
+        List<Invitation> result = invitationService.filterInvitationsByStatus(
+                invitations,
+                InvitationStatus.DECLINED
+        );
+
+        assertEquals(List.of(invitations.get(2)), result);
+    }
+
+    @Test
+    void filterInvitationsByStatusShouldReturnEmptyWhenThereAreNoMatches() {
+        List<Invitation> invitations = List.of(
+                createInvitation(
+                        1L,
+                        createEvent(10),
+                        createParticipant(1L),
+                        InvitationStatus.PENDING
+                )
+        );
+
+        List<Invitation> result = invitationService.filterInvitationsByStatus(
+                invitations,
+                InvitationStatus.DECLINED
+        );
+
+        assertTrue(result.isEmpty());
+    }
+
+    @Test
+    void allStatusFilterShouldPreserveExistingEventInvitationListing() {
+        Event event = createEvent(10);
+        List<Invitation> invitations = createInvitationsForEachStatus(event);
+        invitations.forEach(invitationRepository::save);
+
+        List<Invitation> eventInvitations =
+                invitationService.getInvitationsByEventId(event.getId());
+        List<Invitation> acceptedInvitations =
+                invitationService.filterInvitationsByStatus(
+                        eventInvitations,
+                        InvitationStatus.ACCEPTED
+                );
+
+        assertEquals(3, eventInvitations.size());
+        assertEquals(
+                List.of(
+                        InvitationStatus.PENDING,
+                        InvitationStatus.ACCEPTED,
+                        InvitationStatus.DECLINED
+                ),
+                eventInvitations.stream()
+                        .map(Invitation::getStatus)
+                        .toList()
+        );
+        assertEquals(List.of(invitations.get(1)), acceptedInvitations);
+        assertEquals(3, invitationService.getInvitationsByEventId(event.getId()).size());
+    }
+
+    @Test
     void getInvitationsByParticipantIdShouldThrowExceptionWhenIdIsInvalid() {
         assertThrows(
                 IllegalArgumentException.class,
@@ -699,6 +783,21 @@ class InvitationServiceTest {
                 participant,
                 status,
                 LocalDateTime.now()
+        );
+    }
+
+    private List<Invitation> createInvitationsForEachStatus() {
+        return createInvitationsForEachStatus(createEvent(10));
+    }
+
+    private List<Invitation> createInvitationsForEachStatus(Event event) {
+        return List.of(
+                createInvitation(1L, event, createParticipant(1L),
+                        InvitationStatus.PENDING),
+                createInvitation(2L, event, createParticipant(2L),
+                        InvitationStatus.ACCEPTED),
+                createInvitation(3L, event, createParticipant(3L),
+                        InvitationStatus.DECLINED)
         );
     }
 

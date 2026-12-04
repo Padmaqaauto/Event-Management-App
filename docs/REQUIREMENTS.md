@@ -186,6 +186,7 @@ The matrix records implementation evidence and test evidence separately. A featu
 - Earlier isolated PostgreSQL verification passed 51 JDBC integration tests and a full `mvn clean verify` passed 186 tests, with 0 failures, errors, or skips; test database cleanup was verified. The implementation was merged through PR #42.
 - The latest review separately executed the model/service/database-guard unit-test selection: 137 tests passed, with 0 failures, errors, or skips, on the available JDK 27 runtime.
 - The dedicated JDBC test URL is `jdbc:postgresql://localhost:5434/event_management_test`. Do not use the application database for integration tests.
+- Console option 8 filters an event's invitations by all statuses or by `PENDING`, `ACCEPTED`, or `DECLINED`.
 - The schema does not enforce unique organizer or participant email addresses. Email uniqueness is not one of the instructor's 11 functional requirements.
 
 ---
