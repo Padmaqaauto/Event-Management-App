@@ -1,242 +1,113 @@
+# Project Checklist - Event Management System
 
-# ✅ Project Checklist — Event Management System
+## 1. Assignment Scope
 
-Use this checklist to track implementation progress.
+- [x] Standalone Java console application.
+- [x] Java 25 and Maven JAR build.
+- [x] PostgreSQL and JDBC persistence.
+- [x] JUnit tests.
+- [x] Git repository and GitHub Actions.
+- [x] Participant and event domain modeling.
+- [x] Invitation status and duplicate prevention.
+- [x] Capacity validation.
+- [x] Browser/Spring/Tomcat content removed from mandatory scope: documentation review complete.
 
-## 1. Requirements and Design
+## 2. Domain Model
 
-- [x] Review project scenario.
-- [x] Confirm the project scope.
-- [x] Finalize functional requirements.
-- [x] Finalize non-functional requirements.
-- [x] Confirm business rules.
-- [x] Review application flowchart.
-- [x] Review UML domain model.
-- [x] Review database design.
-- [x] Confirm the shared service layer approach.
-- [x] Confirm console and web responsibilities.
+- [x] Abstract `Participant`.
+- [x] `IndividualParticipant`.
+- [x] `OrganizationParticipant`.
+- [x] `Organizer`.
+- [x] `Event`.
+- [x] `Invitation`.
+- [x] `InvitationStatus`.
+- [x] Constructor and field validation.
+- [x] UML documentation reviewed against implementation.
 
-## 2. Repository and Maven Setup
+## 3. Database
 
-- [x] Create GitHub repository.
-- [x] Add `README.md`.
-- [x] Add `docs/` directory.
-- [x] Add project overview.
-- [x] Add requirements document.
-- [x] Add application flowchart.
-- [x] Add UML domain model.
-- [x] Add database design.
-- [x] Add implementation plan.
-- [x] Add this checklist.
-- [x] Add test plan.
-- [ ] Add completion report template.
-- [x] Add documentation checklist.
-- [x] Add `.gitignore`.
-- [x] Create Maven project.
-- [x] Configure Java 25.
-- [x] Configure Maven JAR packaging.
-- [x] Add required dependencies.
-- [x] Configure JUnit 5.
-- [x] Create initial package structure.
-- [x] Add GitHub Actions workflow.
-- [x] Verify initial build.
+- [x] PostgreSQL configuration.
+- [x] JDBC connection wrapper.
+- [x] Organizer table expectations.
+- [x] Unified participants table.
+- [x] Event table.
+- [x] Invitations table.
+- [x] PreparedStatement usage.
+- [x] Unique invitation pair.
+- [x] `schema.sql` corrected into an executable, tested script.
+- [ ] Database constraints aligned and verified with live PostgreSQL.
+- [ ] Test-only database setup documented and automated.
 
-## 3. Database Setup
+## 4. Repositories
 
-- [ ] Create PostgreSQL database `event_management`.
-- [ ] Create `organizations` table.
-- [ ] Create `participants` table.
-- [ ] Create `events` table.
-- [ ] Create `invitations` table.
-- [ ] Add primary keys.
-- [ ] Add foreign keys.
-- [ ] Add unique constraints.
-- [ ] Add check constraints.
-- [ ] Add indexes.
-- [ ] Verify table relationships.
-- [ ] Add development sample data.
-- [ ] Test important SQL queries.
+- [x] `ParticipantRepository` and JDBC implementation.
+- [x] `EventRepository` and JDBC implementation.
+- [x] `InvitationRepository` and JDBC implementation.
+- [x] `OrganizerRepository` and JDBC implementation.
+- [x] Create, retrieve, update, and delete operations.
+- [x] SQL resource closure with try-with-resources.
+- [ ] Domain-specific duplicate invitation error from repository save.
 
-## 4. JDBC Configuration
+## 5. Services and Business Rules
 
-- [ ] Add PostgreSQL JDBC dependency.
-- [ ] Configure database URL.
-- [ ] Configure database username.
-- [ ] Configure database password outside source control.
-- [ ] Implement connection management.
-- [ ] Test a database connection.
-- [ ] Handle SQL exceptions.
-- [ ] Verify resources are closed correctly.
+- [x] `ParticipantService`.
+- [x] `EventService`.
+- [x] `InvitationService`.
+- [x] `OrganizerService`.
+- [x] Upcoming event filtering and sorting.
+- [x] Duplicate invitation check.
+- [x] Only accepted invitations counted toward capacity.
+- [x] Acceptance capacity transaction and rollback.
+- [ ] Unify service and repository capacity checks where appropriate.
 
-## 5. Domain Model
+## 6. Console Menu
 
-- [ ] Create abstract `Participant`.
-- [ ] Create `IndividualParticipant`.
-- [ ] Create `OrganizationRepresentative`.
-- [ ] Create `Organization`.
-- [ ] Create `Event`.
-- [ ] Create `Invitation`.
-- [ ] Create `InvitationStatus` enum.
-- [ ] Apply encapsulation.
-- [ ] Implement constructors and accessors.
-- [ ] Validate important model data.
-- [ ] Review inheritance and relationships.
+- [x] Main menu and exit.
+- [x] Register participant.
+- [x] Create event.
+- [x] Update event.
+- [x] Delete event.
+- [x] Create invitation.
+- [x] Update invitation status.
+- [x] View upcoming events.
+- [x] View event participants/invitations.
+- [x] View participant events.
+- [x] View attendance.
+- [x] View all participants.
+- [ ] Console workflow tests.
+- [ ] Invalid input and database/application exception workflow tests.
 
-## 6. Repository Layer
+## 7. Tests
 
-- [ ] Define repository interfaces.
-- [ ] Implement organization repository.
-- [ ] Implement participant repository.
-- [ ] Implement event repository.
-- [ ] Implement invitation repository.
-- [ ] Implement create operations.
-- [ ] Implement read operations.
-- [ ] Implement update operations.
-- [ ] Implement delete operations where permitted.
-- [ ] Implement event invitation queries.
-- [ ] Implement participant event queries.
-- [ ] Implement upcoming event queries.
-- [ ] Implement accepted participant queries.
-- [ ] Use `PreparedStatement`.
-- [ ] Handle database errors.
-- [ ] Write repository integration tests.
+- [x] Domain model tests.
+- [x] Event/participant/invitation/organizer service tests.
+- [x] JDBC repository test classes.
+- [x] Transaction and concurrency repository tests.
+- [ ] Fill empty `ConsoleMenuTest`.
+- [ ] Fill empty application/exception test classes.
+- [ ] Execute tests with Java 25.
+- [ ] Execute integration tests against an isolated PostgreSQL test database.
+- [ ] Record actual test results.
 
-## 7. Service Layer
+## 8. Documentation
 
-- [ ] Implement organization service.
-- [ ] Implement participant service.
-- [ ] Implement event service.
-- [ ] Implement invitation service.
-- [ ] Validate required participant fields.
-- [ ] Validate participant types.
-- [ ] Validate organization relationships.
-- [ ] Validate event fields.
-- [ ] Validate event date/time range.
-- [ ] Validate event capacity.
-- [ ] Prevent duplicate invitations.
-- [ ] Validate invitation status.
-- [ ] Validate invitation response timing.
-- [ ] Validate invitation acceptance capacity.
-- [ ] Implement transactional acceptance.
-- [ ] Validate event capacity changes.
-- [ ] Calculate available places.
-- [ ] Add application exceptions.
-- [ ] Write service unit tests.
+- [x] README aligned to console scope.
+- [x] Requirements aligned to instructor assignment.
+- [x] Implementation plan scope corrected.
+- [x] UML diagram describes actual domain classes.
+- [x] Database design uses actual table names.
+- [x] Flowchart is console-only.
+- [x] Test plan removes web requirements.
+- [x] Documentation checklist removes web/Tomcat/WAR requirements.
 
-## 8. Console Interface
+## 9. Out of Mandatory Scope
 
-- [ ] Create console application entry point.
-- [ ] Create main menu.
-- [ ] Create participant management menu.
-- [ ] Create organization management menu.
-- [ ] Create event management menu.
-- [ ] Create invitation management menu.
-- [ ] Create attendance menu.
-- [ ] Implement menu navigation.
-- [ ] Validate console input.
-- [ ] Display useful error messages.
-- [ ] Handle recoverable errors.
-- [ ] Test complete console workflows.
+The following must remain future enhancements only:
 
-## 9. Web Interface
-
-- [ ] Configure Jakarta Servlet dependencies.
-- [ ] Configure Tomcat 10.1 compatibility.
-- [ ] Create servlet controllers.
-- [ ] Create JSP views.
-- [ ] Store JSP views under `WEB-INF/views`.
-- [ ] Create dashboard page.
-- [ ] Create participant pages.
-- [ ] Create organization pages.
-- [ ] Create event pages.
-- [ ] Create invitation pages.
-- [ ] Create attendance page.
-- [ ] Create HTML forms.
-- [ ] Add server-side validation.
-- [ ] Display validation errors.
-- [ ] Use POST for data-changing operations.
-- [ ] Verify servlet-to-service integration.
-- [ ] Test web application deployment.
-
-## 10. Shared Interface Integration
-
-- [ ] Verify console uses the shared services.
-- [ ] Verify web controllers use the shared services.
-- [ ] Verify both interfaces use the same repositories.
-- [ ] Create an event through the console and view it on the web.
-- [ ] Create an event through the web and view it in the console.
-- [ ] Create an invitation through one interface and view it through the other.
-- [ ] Update invitation status and verify the result in both interfaces.
-- [ ] Verify accepted participant counts in both interfaces.
-- [ ] Confirm business rules are not duplicated.
-
-## 11. Collections, Lambdas, and Streams
-
-- [ ] Use appropriate Java collections.
-- [ ] Filter upcoming events.
-- [ ] Sort events by date and time.
-- [ ] Filter invitations by status.
-- [ ] Count accepted invitations.
-- [ ] Calculate available places.
-- [ ] Use lambda expressions where appropriate.
-- [ ] Use method references where appropriate.
-- [ ] Use Optional appropriately.
-- [ ] Review stream readability.
-
-## 12. Testing
-
-- [ ] Test individual participant registration.
-- [ ] Test organization registration.
-- [ ] Test representative registration.
-- [ ] Test invalid participant data.
-- [ ] Test event creation.
-- [ ] Test invalid event date/time.
-- [ ] Test invalid event capacity.
-- [ ] Test event updates.
-- [ ] Test duplicate invitation prevention.
-- [ ] Test invitation status changes.
-- [ ] Test acceptance when capacity is available.
-- [ ] Test rejection when capacity is full.
-- [ ] Test invitation response after event start.
-- [ ] Test capacity reduction validation.
-- [ ] Test upcoming event listing.
-- [ ] Test participant invitation listing.
-- [ ] Test event attendance listing.
-- [ ] Test database transactions.
-- [ ] Test repository integration.
-- [ ] Test console workflows.
-- [ ] Test web workflows.
-- [ ] Test cross-interface data consistency.
-- [ ] Run the complete Maven test suite.
-
-## 13. Build and Deployment
-
-- [ ] Run `mvn clean verify`.
-- [ ] Verify Maven build output.
-- [ ] Verify GitHub Actions.
-- [ ] Build the WAR file.
-- [ ] Deploy the WAR to Tomcat.
-- [ ] Verify web application startup.
-- [ ] Run the console application through the project classpath.
-- [ ] Verify PostgreSQL connectivity from both interfaces.
-- [ ] Test the final application workflows.
-
-## 14. Documentation and Delivery
-
-- [ ] Update README.
-- [ ] Update project overview.
-- [ ] Update requirements if necessary.
-- [ ] Update UML if the model changes.
-- [ ] Update database documentation if the schema changes.
-- [ ] Update implementation plan.
-- [ ] Complete project checklist.
-- [ ] Complete test plan results.
-- [ ] Complete project completion report.
-- [ ] Verify GitHub repository structure.
-- [ ] Remove temporary files and secrets.
-- [ ] Prepare sample data for demonstration.
-- [ ] Prepare final project demonstration.
-
----
-
-**Project Status:** 📌 Planning and Design
+- Spring or Spring MVC.
+- Web/servlet/JSP/Thymeleaf interface.
+- Tomcat deployment.
+- WAR packaging.
+- Authentication and authorization.
+- MockMvc.
+- Cross-interface integration.

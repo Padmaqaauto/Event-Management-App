@@ -1,423 +1,170 @@
+# Event Management System
 
-# 🎟️ Event Management System
+A standalone Java console application for a community center to manage events, participants, invitations, and attendance.
 
-A Java-based Event Management System for a community center to create and manage events, register participants, send invitations, and track attendance.
+The application uses Java 25, Maven, PostgreSQL, and JDBC. It follows a layered Model/Repository/JDBC/Service/Console architecture.
 
-The application will provide two interfaces: a **Console Application** and a **Web Application**. Both interfaces will share the same business logic, service layer, repositories, and PostgreSQL database.
+## Instructor Assignment Scope
 
----
+The mandatory application scope is a **console-based Event Management System**. Staff must be able to:
 
-## 📌 Project Overview
-
-Community centers organize workshops, meetups, training sessions, and other events. This application helps staff manage these activities in one place.
-
-Staff members can register individuals and organizations, create events, invite participants, and manage invitation responses.
-
-Participants can be individuals or representatives of organizations.
-
-The project focuses on applying Java programming, Object-Oriented Programming, database management, JDBC, and web application development.
-
-## 🎯 Project Objectives
-
-- Build an Event Management System using Java.
-- Apply Object-Oriented Programming principles.
-- Understand MVC architecture and layered application design.
-- Work with Java Collections, Lambda Expressions, and Stream API.
-- Connect Java applications to PostgreSQL using JDBC.
-- Perform database CRUD operations.
-- Develop both console-based and web-based interfaces.
-- Apply exception handling and input validation.
-- Write unit and integration tests.
-- Practise Git, GitHub, pull requests, and Continuous Integration.
-
-## 🛠️ Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Java 25 | Main programming language |
-| Maven | Build and dependency management |
-| PostgreSQL | Relational database |
-| JDBC | Database connectivity |
-| Java Servlets | Web request handling |
-| JSP | Dynamic web pages |
-| HTML and CSS | Web interface |
-| Apache Tomcat 10.1 | Web application server |
-| JUnit 5 | Unit and integration testing |
-| Git and GitHub | Version control and collaboration |
-| GitHub Actions | Continuous Integration |
-
-The web application will use Jakarta Servlet APIs compatible with Tomcat 10.1.
-
-## 🏗️ Application Architecture
-
-The application will follow MVC principles with separate service and repository layers.
-
-Both interfaces will use the same service layer and repositories. Business rules will be implemented in the service layer rather than duplicated in the console and web controllers.
-
-```text
-                    Event Management System
-                              |
-              +---------------+---------------+
-              |                               |
-        Console Interface                Web Interface
-              |                               |
-       Console Controller              Servlet Controller
-              |                               |
-              +---------------+---------------+
-                              |
-                         Service Layer
-                              |
-                       Repository Layer
-                              |
-                         JDBC Layer
-                              |
-                         PostgreSQL
-```
-
-### Main Layers
-
-| Layer | Responsibility |
-|---|---|
-| Model | Represents application entities and domain objects |
-| View | Displays information through the console or web pages |
-| Controller | Handles user input and application requests |
-| Service | Contains business logic and validation |
-| Repository | Handles database operations |
-| JDBC | Establishes database connectivity and executes SQL queries |
-
-## ✨ Planned Features
-
-### 1. Participant Management
-
-- Register individual participants.
-- Register organizations.
-- Register organization representatives.
-- View participant details.
-- Update participant information.
-
-### 2. Event Management
-
-- Create new events.
-- Update event information.
-- View event details.
-- Set event date, time, location, and capacity.
-- View upcoming events.
-
-### 3. Invitation Management
-
+- Register individual participants and representatives of companies or organizations.
+- Create, update, delete, and retrieve events.
+- Record event title, description, start/end date and time, location, and maximum capacity.
 - Invite participants to events.
-- Prevent duplicate invitations.
-- Track invitation status.
-- Allow invitation status updates.
+- Update invitations to `PENDING`, `ACCEPTED`, or `DECLINED`.
+- Prevent duplicate invitations for the same participant and event.
+- Prevent accepted invitations from exceeding event capacity.
+- View upcoming events.
+- View participants invited to an event.
+- View events for a participant.
+- Display accepted participants for an event.
+- Store and retrieve data through PostgreSQL and JDBC.
+- Interact through a numbered console menu.
 
-Invitation statuses:
+A web interface, Spring/Spring MVC, Tomcat deployment, WAR packaging, authentication, authorization, and cross-interface testing are **not required by the original assignment**.
 
-- `PENDING`
-- `ACCEPTED`
-- `DECLINED`
+## Implemented Console Features
 
-### 4. Attendance Management
+The console menu provides:
 
-- Display participants invited to an event.
-- Display accepted participants.
-- View events associated with a participant.
-- Prevent accepted participants from exceeding event capacity.
+1. Register Participant
+2. Create Event
+3. Update Event
+4. Delete Event
+5. Invite Participant to Event
+6. Update Invitation Status
+7. View Upcoming Events
+8. View Participants and Invitations for an Event
+9. View Events for a Participant
+10. View Attendance List
+11. View All Participants
+0. Exit
 
-### 5. Console Interface
+The implemented domain model uses `Participant`, `IndividualParticipant`, and `OrganizationParticipant`. An organization is represented by organization information stored with an organization participant; the implementation does not require a separate organization CRUD module or organization entity.
 
-The console interface will provide a menu-driven way to manage the application.
+## Architecture
 
-Planned operations include:
+```text
+ConsoleMenu / ConsoleMenuRunner
+             |
+             v
+          Services
+             |
+             v
+Repository Interfaces
+             |
+             v
+JDBC Repository Implementations
+             |
+             v
+DatabaseConnection / PostgreSQL
+```
 
-- Participant registration.
-- Organization management.
-- Event creation and management.
-- Sending invitations.
-- Updating invitation status.
-- Viewing upcoming events.
-- Viewing attendance lists.
+Main packages:
 
-### 6. Web Interface
+- `model`: domain classes and `InvitationStatus`
+- `repository`: repository interfaces
+- `repository.jdbc`: JDBC implementations
+- `service`: application rules and orchestration
+- `database`: database configuration and connection management
+- `ui.console`: menu and console application
+- `exception`: application exception types
 
-The web application will provide browser-based access to the same functionality.
+## Technology
 
-Planned pages include:
-
-- Dashboard.
-- Participant management.
-- Organization management.
-- Event management.
-- Invitation management.
-- Attendance lists.
-
-Both interfaces will use the same service layer and PostgreSQL database.
-
-## 📋 Business Rules
-
-- An event must have a valid title, description, date, time, location, and capacity.
-- The event end date and time must be later than the start date and time.
-- Event capacity must be greater than zero.
-- A participant cannot receive duplicate invitations for the same event.
-- Only accepted invitations count towards event capacity.
-- Accepted participants must never exceed the event capacity.
-- Invitation acceptance must validate available capacity before updating the status.
-- A participant cannot accept an invitation after the event has started.
-- Event capacity cannot be reduced below the current number of accepted participants.
-- Invitation response changes must be rejected after the event has started.
-
-## 🗄️ Database Design
-
-The application will use PostgreSQL for persistent data storage.
-
-Planned database tables:
-
-| Table | Description |
+| Technology | Use |
 |---|---|
-| `organizations` | Stores organization details |
-| `participants` | Stores individual participants and organization representatives |
-| `events` | Stores event information |
-| `invitations` | Stores invitations and their statuses |
+| Java 25 | Application language |
+| Maven | Build and dependency management |
+| PostgreSQL | Persistent relational storage |
+| JDBC | SQL database access |
+| JUnit 5 | Unit and integration testing |
+| GitHub Actions | Automated Maven build |
 
-### Database Operations
+Mockito is not currently declared in `pom.xml`; existing service tests use fake repository implementations.
 
-- Create, read, update, and delete records where appropriate.
-- Use JDBC for database connectivity.
-- Use `PreparedStatement` for SQL queries.
-- Handle database exceptions.
-- Use transactions when updating invitation status and validating event capacity.
+## Database
 
-## 🧠 Java Concepts to Practise
+The application uses the `event_management` PostgreSQL database.
 
-### Object-Oriented Programming
+The implemented JDBC repositories expect these main tables:
 
-- Encapsulation
-- Inheritance
-- Abstraction
-- Polymorphism
-- Interfaces
-- Method overloading and overriding
-- Object relationships
+| Table | Purpose |
+|---|---|
+| `organizer` | Event responsible contacts |
+| `event` | Events |
+| `participants` | Individuals and organization participants |
+| `invitations` | Participant-event invitations and statuses |
 
-### Core Java
+Schema and application connection configuration must match `src/main/resources/schema.sql`, `application.properties`, and `application-local.properties`.
 
-- Classes and objects
-- Constructors
-- Access modifiers
-- Enums
-- Exception handling
-- Collections Framework
-- ArrayList, List, Map, and Set
-- Generics
+The database design document and UML documentation describe the intended and implemented relationships. `schema.sql` should be reviewed and corrected before relying on it as an executable database initialization script.
 
-### Functional Programming
+## Configuration
 
-- Lambda expressions
-- Stream API
-- Filtering and sorting
-- Mapping and collecting
-- Optional
+Database properties are loaded from:
 
-### Database Programming
+- `src/main/resources/application.properties`
+- `src/main/resources/application-local.properties`
 
-- SQL queries
-- DDL and DML
-- Primary and foreign keys
-- Joins
-- Constraints
-- JDBC
-- Transactions
+Environment variables take precedence:
 
-## 🧪 Testing Strategy
+- `DB_URL`
+- `DB_USERNAME`
+- `DB_PASSWORD`
 
-JUnit 5 will be used to test application functionality.
+Database credentials must not be committed to Git.
 
-Planned test coverage:
+## Build
 
-- Participant registration and validation.
-- Organization and representative management.
-- Event creation and validation.
-- Invitation creation.
-- Duplicate invitation prevention.
-- Invitation status updates.
-- Event capacity validation.
-- Upcoming event filtering.
-- Attendance list generation.
-- Repository and database operations.
-- Console and web application flows.
+Use Java 25 and Maven:
 
-Integration tests will verify communication between the application and PostgreSQL.
-
-## 🔄 Development Workflow
-
-The project will use Git and GitHub for version control.
-
-Planned branch structure:
-
-```text
-main
- ├── feature/participant-management
- ├── feature/organization-management
- ├── feature/event-management
- ├── feature/invitation-management
- ├── feature/console-interface
- ├── feature/web-interface
- ├── feature/database-integration
- └── fix/...
+```powershell
+mvn clean verify
 ```
 
-Development practices:
+The project is configured as a standard JAR:
 
-- Create feature branches for new functionality.
-- Make small, meaningful commits.
-- Raise pull requests for changes.
-- Review code before merging.
-- Resolve merge conflicts carefully.
-- Keep the main branch stable.
-
-## ⚙️ Continuous Integration
-
-GitHub Actions will automate the Maven build and test process.
-
-The workflow will run when:
-
-- Changes are pushed to `main`.
-- Changes are pushed to `feature/**` branches.
-- Changes are pushed to `fix/**` branches.
-- Pull requests are created against `main`.
-- The workflow is manually triggered.
-
-The build will execute:
-
-```bash
-mvn --batch-mode --no-transfer-progress clean verify
+```powershell
+mvn package
 ```
 
-The generated web application WAR file will be uploaded as a GitHub Actions artifact.
+If Maven cannot find Java 25, install or select JDK 25 and verify the active JDK with `java --version`.
 
-## 📁 Planned Project Structure
+## Run the Console Application
 
-```text
-event-management-system/
-│
-├── .github/
-│   └── workflows/
-│       └── maven-build.yml
-│
-├── docs/
-│   ├── PROJECT_OVERVIEW.md
-│   ├── REQUIREMENTS.md
-│   ├── APP_FLOWCHART.md
-│   ├── UML_DOMAIN_MODEL.md
-│   ├── DATABASE_DESIGN.md
-│   ├── IMPLEMENTATION_PLAN.md
-│   ├── PROJECT_CHECKLIST.md
-│   ├── TEST_PLAN.md
-│   ├── PROJECT_COMPLETION_REPORT_TEMPLATE.md
-│   └── PROJECT_DOCUMENTATION_CHECKLIST.md
-│
-├── src/
-│   ├── main/
-│   │   ├── java/
-│   │   │   └── se/lexicon/eventmanagement/
-│   │   │       ├── model/
-│   │   │       ├── controller/
-│   │   │       │   ├── console/
-│   │   │       │   └── web/
-│   │   │       ├── service/
-│   │   │       ├── repository/
-│   │   │       │   └── jdbc/
-│   │   │       ├── exception/
-│   │   │       ├── config/
-│   │   │       └── console/
-│   │   │
-│   │   └── webapp/
-│   │       ├── WEB-INF/
-│   │       │   └── views/
-│   │       ├── css/
-│   │       └── index.jsp
-│   │
-│   └── test/
-│       └── java/
-│
-├── pom.xml
-└── README.md
+```powershell
+mvn exec:java
 ```
 
-This is the planned structure. Package names and directories may be adjusted as implementation progresses.
+The PostgreSQL database must be available and the database credentials must be configured before starting the application.
 
-## 🚀 Implementation Plan
+## Tests
 
-The project will be developed in phases:
+JUnit tests cover domain models, services, JDBC repositories, organizer retrieval, and some database transaction behavior.
 
-1. Finalize requirements and application design.
-2. Set up the GitHub repository and Maven project.
-3. Configure GitHub Actions.
-4. Design and create the PostgreSQL database.
-5. Establish JDBC connectivity.
-6. Implement the domain model.
-7. Implement repository and database operations.
-8. Implement the service layer and business rules.
-9. Develop the console interface.
-10. Develop the web interface using Servlets and JSP.
-11. Integrate both interfaces with the shared service layer.
-12. Implement exception handling and validation.
-13. Apply Java Collections, Lambda Expressions, and Stream API.
-14. Write and execute unit and integration tests.
-15. Deploy and verify the web application using Tomcat.
-16. Complete documentation and the project report.
+Repository integration tests perform database inserts and deletes. Run them only against a disposable test database or a database where test cleanup is explicitly approved.
 
-## 🚫 Out of Scope for the First Version
+Unit and model tests do not require persistent database records. The existing `ConsoleMenuTest` and `EventManagementApplicationTest` classes do not contain meaningful test cases.
 
-The following features are not planned for the initial implementation:
-
-- User authentication and role-based authorization.
-- Email and SMS notifications.
-- Online payments.
-- Ticket purchasing.
-- QR-code-based attendance.
-- Waiting lists.
-- Recurring events.
-- Mobile application.
-- REST API.
-
-**Security limitation:** The first version is intended for local development or a trusted demonstration environment. It must not be exposed as a public staff-management application until authentication, authorization, and related security controls are implemented.
-
-## 📚 Project Documentation
-
-Additional documentation will be maintained in the `docs/` directory.
+## Project Documentation
 
 | Document | Purpose |
 |---|---|
-| `PROJECT_OVERVIEW.md` | Project background and objectives |
-| `REQUIREMENTS.md` | Functional and non-functional requirements |
-| `APP_FLOWCHART.md` | Application workflows |
-| `UML_DOMAIN_MODEL.md` | Domain model and class relationships |
-| `DATABASE_DESIGN.md` | Database tables and relationships |
-| `IMPLEMENTATION_PLAN.md` | Development phases |
-| `PROJECT_CHECKLIST.md` | Task tracking |
-| `TEST_PLAN.md` | Testing scenarios |
-| `PROJECT_COMPLETION_REPORT_TEMPLATE.md` | Final project report |
-| `PROJECT_DOCUMENTATION_CHECKLIST.md` | Documentation and delivery review |
+| `docs/REQUIREMENTS.md` | Assignment-aligned requirements and business rules |
+| `docs/APP_FLOWCHART.md` | Console application workflows |
+| `docs/UML_DOMAIN_MODEL.md` | Actual domain classes and relationships |
+| `docs/DATABASE_DESIGN.md` | PostgreSQL tables and constraints |
+| `docs/IMPLEMENTATION.md` | Implementation progress and verification |
+| `docs/PROJECT_OVERVIEW.md` | Project background and scope |
+| `docs/PROJECT_CHECKLIST.md` | Implementation checklist |
+| `docs/TEST_PLAN.md` | Unit, repository, and console test approach |
+| `docs/PROJECT_DOCUMENTATION_CHECKLIST.md` | Documentation review checklist |
 
-## 🎓 Expected Learning Outcomes
+## Optional Future Enhancements
 
-By completing this project, the goal is to gain practical experience in:
+The following are outside the mandatory instructor scope:
 
-- Designing a Java application using OOP principles.
-- Applying MVC and layered architecture.
-- Building console-based and web-based interfaces.
-- Working with PostgreSQL and JDBC.
-- Implementing database operations and transactions.
-- Using Java Collections, Lambda Expressions, and Stream API.
-- Writing unit and integration tests.
-- Managing application errors and exceptions.
-- Using Maven, Git, GitHub, and GitHub Actions.
-- Understanding how multiple interfaces can share the same business logic.
-
----
-
-**Project Status:** 📌 Planning and Design
-
-**GitHub Account:** [Padmaqaauto](https://github.com/Padmaqaauto)
-
-**Language:** Java
+- Browser-based interface
+- Spring MVC or Jakarta Servlets

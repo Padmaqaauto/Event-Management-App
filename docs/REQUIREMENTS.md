@@ -1,368 +1,188 @@
-
 # 📋 Requirements — Event Management System
 
-## 1. Purpose
+## 🎯 1. Project Purpose
 
-This document defines the functional and non-functional requirements for the Event Management System.
+The Event Management System is a console-based application designed to help community center staff manage events and their participants.
 
-The application will support community center staff in managing participants, organizations, events, invitations, and attendance.
+Staff can register individuals and organization representatives, create events, invite participants, manage invitation responses, and view attendance information.
 
-It will provide both a console interface and a web interface using the same application logic and PostgreSQL database.
+The application stores and retrieves information using a relational database through SQL and JDBC.
 
-## 2. Functional Requirements
+> **Project scope:** This assignment focuses on a Java console application. A web interface, authentication, and web deployment are outside the mandatory scope.
 
-### 2.1 Participant Management
+## ⚙️ 2. Functional Requirements
 
-**FR-01: Register an Individual**
+### 👥 FR-01: Register Participants
 
-The system shall allow staff to register an individual participant.
+The system shall allow staff to register participants.
 
-Required information:
+Supported participant types:
+- Individual participants.
+- Representatives of companies or organizations.
 
-- First name
-- Last name
-- Email address
+### 📅 FR-02: Create and Manage Events
 
-Optional information:
+The system shall allow staff to create and manage events.
 
-- Phone number
+An event shall contain:
+- Title.
+- Description.
+- Start date and time.
+- End date and time.
+- Location (room or address).
+- Maximum participant capacity.
 
-**FR-02: Register an Organization**
+### ✉️ FR-03: Invite Participants
 
-The system shall allow staff to register an organization.
+The system shall allow staff to invite registered participants to an event.
 
-Required information:
+A newly created invitation shall have the status `PENDING`.
 
-- Organization name
+### 🔄 FR-04: Update Invitation Status
 
-Optional information:
-
-- Registration number
-- Contact information, if included in the chosen design
-
-**FR-03: Register an Organization Representative**
-
-The system shall allow staff to register a person as a representative of an existing organization.
-
-Required information:
-
-- First name
-- Last name
-- Email address
-- Organization
-- Role or position, if provided
-
-**FR-04: View Participants**
-
-The system shall display registered participants.
-
-**FR-05: View Participant Details**
-
-The system shall display the details of a selected participant, including the associated organization for an organization representative.
-
-**FR-06: Update Participant Details**
-
-The system shall allow staff to update participant information.
-
-**FR-07: Prevent Invalid Participant Records**
-
-The system shall validate required fields and reject invalid participant information.
-
-### 2.2 Event Management
-
-**FR-08: Create an Event**
-
-The system shall allow staff to create an event.
-
-Required information:
-
-- Title
-- Description
-- Start date and time
-- End date and time
-- Location
-- Maximum participant capacity
-- Organizer name or responsible staff contact
-
-**FR-09: Validate Event Details**
-
-The system shall validate event information before saving it.
-
-Validation rules:
-
-- Title must not be blank.
-- Description must not be blank.
-- Location must not be blank.
-- End date and time must be later than start date and time.
-- Capacity must be greater than zero.
-- Required organizer information must be present.
-
-**FR-10: Update an Event**
-
-The system shall allow staff to update event information.
-
-**FR-11: View Event Details**
-
-The system shall display the details of a selected event.
-
-**FR-12: List Upcoming Events**
-
-The system shall display events whose start date and time are later than the current date and time.
-
-**FR-13: Validate Event Capacity Changes**
-
-The system shall prevent staff from reducing event capacity below the number of participants whose invitations are currently accepted.
-
-### 2.3 Invitation Management
-
-**FR-14: Invite a Participant**
-
-The system shall allow staff to invite a registered participant to an event.
-
-A new invitation shall initially have the status `PENDING`.
-
-**FR-15: Prevent Duplicate Invitations**
-
-The system shall prevent the same participant from receiving more than one invitation for the same event.
-
-**FR-16: View Event Invitations**
-
-The system shall display all invitations associated with a selected event.
-
-**FR-17: View Participant Invitations**
-
-The system shall display events for which a selected participant has an invitation.
-
-**FR-18: Update Invitation Status**
-
-The system shall allow an invitation response to be updated.
+The system shall allow invitation statuses to be updated.
 
 Supported statuses:
-
 - `PENDING`
 - `ACCEPTED`
 - `DECLINED`
 
-**FR-19: Validate Invitation Status**
+### 🚫 FR-05: Prevent Duplicate Invitations
 
-The system shall reject unsupported invitation statuses.
+The system shall prevent the same participant from being invited more than once to the same event.
 
-**FR-20: Validate Acceptance Capacity**
+### 👤 FR-06: Prevent Event Overbooking
 
-When an invitation is changed to `ACCEPTED`, the system shall check whether the event has available capacity.
+The system shall prevent the number of accepted invitations from exceeding the event's maximum participant capacity.
 
-If no capacity is available, the system shall reject the acceptance and retain the existing invitation status.
+### 📆 FR-07: View Upcoming Events
 
-**FR-21: Prevent Late Invitation Responses**
+The system shall display upcoming events.
 
-The system shall not allow an invitation to be accepted or changed after the event has started.
+### 📋 FR-08: View Participants Invited to an Event
 
-**FR-22: Handle Invitation Response Changes**
+The system shall display the participants invited to a selected event.
 
-Before an event starts, a participant's response may be changed between the supported statuses.
+### 🔎 FR-09: View Events for a Participant
 
-Any transition to `ACCEPTED` must pass the event capacity validation.
+The system shall display the events to which a selected participant has been invited.
 
-An invitation that is already accepted must not be counted twice when its status is updated.
+### 🗄️ FR-10: Store and Retrieve Data Using SQL and JDBC
 
-### 2.4 Attendance Management
+The system shall store and retrieve application data using a relational database and JDBC.
 
-**FR-23: Display Attendance List**
+The application shall support the necessary database operations, including:
+- Inserting records.
+- Updating records.
+- Deleting records.
+- Retrieving records.
 
-The system shall display participants with the status `ACCEPTED` for a selected event.
+### 💻 FR-11: Provide a Console Menu
 
-**FR-24: Display Accepted Participant Count**
+The system shall allow staff to interact with the application through a menu-driven console interface.
 
-The system shall display the number of accepted participants for an event.
+## 📐 3. Business Rules and Validation
 
-**FR-25: Display Available Places**
+The following rules support the functional requirements:
 
-The system shall display the remaining capacity for an event.
-
-Available places shall be calculated as:
-
-`Event capacity - Number of accepted invitations`
-
-### 2.5 Console Interface
-
-**FR-26: Provide a Console Menu**
-
-The system shall provide a menu-driven console interface.
-
-The menu shall provide access to:
-
-- Participant management
-- Organization management
-- Event management
-- Invitation management
-- Attendance information
-- Exit
-
-**FR-27: Validate Console Input**
-
-The console interface shall validate user input and provide understandable error messages.
-
-**FR-28: Continue After Recoverable Errors**
-
-The console application shall return to an appropriate menu after recoverable input or application errors instead of terminating unexpectedly.
-
-### 2.6 Web Interface
-
-**FR-29: Provide a Web Dashboard**
-
-The web application shall provide a dashboard with useful event information.
-
-**FR-30: Provide Participant Pages**
-
-The web application shall support viewing, registering, and updating participants.
-
-**FR-31: Provide Organization Pages**
-
-The web application shall support viewing, registering, and updating organizations and their representatives.
-
-**FR-32: Provide Event Pages**
-
-The web application shall support creating, viewing, and updating events.
-
-**FR-33: Provide Invitation Pages**
-
-The web application shall support creating invitations, listing invitations, and updating invitation statuses.
-
-**FR-34: Provide Attendance Pages**
-
-The web application shall display accepted participants for a selected event.
-
-**FR-35: Display Validation Errors**
-
-The web application shall display understandable validation and application error messages.
-
-### 2.7 Shared Application Logic
-
-**FR-36: Share Business Logic**
-
-Both interfaces shall use the same service layer.
-
-**FR-37: Share Data Storage**
-
-Both interfaces shall use the same PostgreSQL database through the repository layer.
-
-**FR-38: Keep Presentation Logic Separate**
-
-Console-specific and web-specific presentation logic shall remain in their respective interface layers.
-
-Business rules shall not be duplicated in the views or controllers.
-
-### 2.8 Database Operations
-
-**FR-39: Persist Application Data**
-
-The system shall store participant, organization, event, and invitation information in PostgreSQL.
-
-**FR-40: Use JDBC**
-
-The application shall use JDBC for relational database access.
-
-**FR-41: Use Parameterized SQL**
-
-Database operations shall use `PreparedStatement` for user-provided values.
-
-**FR-42: Use Database Transactions**
-
-Operations that require multiple dependent database steps shall use transactions.
-
-In particular, invitation acceptance and event capacity validation shall be handled atomically.
-
-## 3. Business Rules
-
-| ID | Rule |
+| ID | Business Rule |
 |---|---|
-| BR-01 | Every participant must have a valid identity and required contact information. |
-| BR-02 | An individual participant must not be linked to an organization. |
-| BR-03 | An organization representative must be linked to an existing organization. |
-| BR-04 | Every event must have a valid title, description, start, end, location, and capacity. |
-| BR-05 | Event end date/time must be later than event start date/time. |
-| BR-06 | Event capacity must be greater than zero. |
-| BR-07 | The same participant can be invited only once to the same event. |
-| BR-08 | New invitations cannot be created after the event has started. |
-| BR-09 | Only `ACCEPTED` invitations consume event capacity. |
-| BR-10 | Accepted participants must never exceed event capacity. |
-| BR-11 | Accepting an invitation must check capacity within a database transaction. |
-| BR-12 | An invitation response cannot be changed after the event has started. |
-| BR-13 | Event capacity cannot be reduced below the accepted participant count. |
-| BR-14 | Available places equal capacity minus accepted invitations. |
+| BR-01 | Event capacity must be greater than zero. |
+| BR-02 | An invitation must belong to an event and a participant. |
+| BR-03 | A new invitation starts with `PENDING` status. |
+| BR-04 | The same participant cannot receive duplicate invitations for the same event. |
+| BR-05 | Only invitations with `ACCEPTED` status count towards event capacity. |
+| BR-06 | The number of accepted invitations must not exceed event capacity. |
+| BR-07 | Invitation status must be one of the supported statuses: `PENDING`, `ACCEPTED`, or `DECLINED`. |
 
-## 4. Non-Functional Requirements
+## 🧩 4. Domain Modeling and Object-Oriented Programming
 
-### 4.1 Maintainability
+The application shall use an appropriate object-oriented domain model to represent the event management scenario.
 
-- Follow clear package and class responsibilities.
-- Separate model, controller, service, repository, and view concerns.
-- Avoid duplicated business logic.
-- Use meaningful class, method, and variable names.
+The implementation shall demonstrate:
 
-### 4.2 Reliability
+- Encapsulation through appropriately defined classes and fields.
+- Abstraction through suitable interfaces and class responsibilities.
+- Polymorphism where appropriate to the domain model.
+- Correct relationships between events, participants, invitations, and organizers.
+- Meaningful class and method names following Java naming conventions.
+- Focused classes with clear responsibilities.
+- Comments explaining the purpose of classes, methods, and important logic.
 
-- Handle expected application errors.
-- Validate input before saving information.
-- Use database transactions for related operations.
-- Prevent inconsistent invitation and capacity data.
+A UML class diagram shall represent the application's domain model and its relationships.
 
-### 4.3 Security
+## 🔄 5. Collections and Functional Programming
 
-- Use `PreparedStatement` to reduce SQL injection risk.
-- Keep database credentials outside source control.
-- Do not commit passwords or secrets to Git.
-- Validate user input on the server side.
-- Encode or safely render user-provided values in web pages.
-- Use POST requests for operations that change application data.
-- Include CSRF protection before the web application is exposed beyond a trusted local environment.
-- Do not display stack traces or sensitive database details to users.
+The application shall demonstrate the use of Java Collections, Streams, and Lambda expressions where appropriate.
 
-**Important limitation:** Authentication and authorization are excluded from the first version. The first version must not be treated as a secure, publicly accessible staff application.
+Examples include:
 
-### 4.4 Performance
+- Filtering upcoming events.
+- Searching invitations by status.
+- Sorting events by date and time.
+- Listing available event places based on accepted invitations.
 
-- Use appropriate database indexes.
-- Avoid unnecessary database queries.
-- Retrieve only the data required by each screen or operation.
-- Use pagination if lists become large.
+## 🗃️ 6. Database Integration
 
-### 4.5 Usability
+The application shall use SQL and JDBC to communicate with a relational database.
 
-- Provide clear console menus.
-- Display understandable error messages.
-- Use consistent navigation in the web interface.
-- Clearly identify required form fields.
+The implementation shall demonstrate:
 
-### 4.6 Testability
+- Creating and managing the database structure.
+- Connecting the Java application to the database.
+- Inserting, updating, deleting, and retrieving records.
+- Using appropriate SQL statements for database operations.
+- Managing relationships between related records.
 
-- Keep business logic in service classes.
-- Use repository interfaces where appropriate.
-- Write unit tests for business rules.
-- Write integration tests for database operations.
-- Test important workflows through both interfaces.
+Suggested database entities include:
+- Participants.
+- Events.
+- Invitations.
 
-## 5. Acceptance Criteria
+Additional tables may be used where required by the implemented domain model.
 
-The initial project will be considered functionally complete when:
+## 🧹 7. Code Quality and Exception Handling
 
-- Staff can register individuals and organizations.
-- Staff can register organization representatives.
-- Staff can create and update events.
-- Staff can invite participants to events.
-- Duplicate invitations are rejected.
-- Invitation statuses can be managed.
-- Event capacity is enforced when invitations are accepted.
-- Upcoming events can be displayed.
-- Event invitations and participant events can be listed.
-- Accepted participants can be displayed as an attendance list.
-- The console application works.
-- The web application deploys on Tomcat.
-- Both interfaces use the same service and repository layers.
-- Data is stored in PostgreSQL.
-- Automated tests cover the important business rules.
-- The Maven build completes successfully.
+The application shall follow clean coding practices:
+
+- Use readable and maintainable Java code.
+- Give classes and methods clear responsibilities.
+- Use appropriate exception handling.
+- Avoid unnecessary or unused code.
+- Validate relevant input and domain data.
+- Provide understandable feedback when operations fail.
+
+## 🌿 8. Version Control
+
+The project shall use Git for version control.
+
+The development process shall demonstrate:
+
+- Maintaining the project in a Git repository.
+- Making frequent, meaningful commits.
+- Using clear commit messages.
+- Creating at least one separate development branch and merging it into the main branch.
+
+## ✅ 9. Acceptance Criteria
+
+The assignment will be considered complete when the application demonstrates the following:
+
+- [x] Staff can register individual participants and organization representatives.
+- [x] Staff can create and manage events.
+- [x] Event time ranges and positive capacity are validated.
+- [x] Staff can invite participants to events.
+- [x] Duplicate invitations are prevented.
+- [x] Invitation statuses can be managed using the supported statuses.
+- [x] Accepted invitations cannot exceed event capacity.
+- [x] Upcoming events can be displayed.
+- [x] Participants invited to a selected event can be displayed.
+- [x] Events for a selected participant can be displayed.
+- [x] Attendance information can be displayed using accepted invitations.
+- [x] Application data is stored and retrieved using SQL and JDBC.
+- [x] Staff can interact with the application through a console menu.
+- [x] The implementation demonstrates the required OOP, domain modeling, Collections, Streams, and Lambda concepts.
+- [ ] Console workflow coverage and schema verification should be completed before final delivery.
 
 ---
 
-**Document Status:** Requirements Planning
+**📌 Document Status:** Aligned with Instructor Requirements
