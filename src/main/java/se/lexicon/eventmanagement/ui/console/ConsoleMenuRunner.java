@@ -60,36 +60,42 @@ public class ConsoleMenuRunner {
             menu.display();
             String choice = menu.readChoice();
 
-            switch (choice){
-                case "1" -> registerParticipant();
+            try {
+                switch (choice) {
+                    case "1" -> registerParticipant();
 
-                case "2" -> createEvent();
+                    case "2" -> createEvent();
 
-                case "3" -> updateEvent();
+                    case "3" -> updateEvent();
 
-                case "4" -> deleteEvent();
+                    case "4" -> deleteEvent();
 
-                case "5" -> createInvitation();
+                    case "5" -> createInvitation();
 
-                case "6" -> updateInvitationStatus();
+                    case "6" -> updateInvitationStatus();
 
-                case "7" -> displayUpcomingEvents();
+                    case "7" -> displayUpcomingEvents();
 
-                case "8" -> displayParticipantsForEvent();
+                    case "8" -> displayParticipantsForEvent();
 
-                case "9" -> displayEventsForParticipant();
+                    case "9" -> displayEventsForParticipant();
 
-                case "10" -> displayAttendanceList();
+                    case "10" -> displayAttendanceList();
 
-                case "11" -> displayAllParticipants();
+                    case "11" -> displayAllParticipants();
 
-                case "0" -> {
-                    IO.println("Thank you for using Event Management System.");
-                    IO.println("Goodbye!");
-                    running = false;
+                    case "0" -> {
+                        IO.println("Thank you for using Event Management System.");
+                        IO.println("Goodbye!");
+                        running = false;
+                    }
+
+                    default -> IO.println("Invalid choice.");
                 }
 
-                default -> IO.println("Invalid choice.");
+            } catch (IllegalArgumentException | IllegalStateException e) {
+                IO.println("Operation failed: " + e.getMessage());
+                IO.println("Please try again.");
             }
         }
     }
@@ -385,29 +391,34 @@ public class ConsoleMenuRunner {
 
     private void displayUpcomingEvents() {
 
-        var events = eventService.getUpcomingEvents();
+        try {
+            var events = eventService.getUpcomingEvents();
 
-        if (events.isEmpty()) {
-            IO.println("No upcoming events found.");
-            return;
-        }
+            if (events.isEmpty()) {
+                IO.println("No upcoming events found.");
+                return;
+            }
 
-        IO.println();
-        IO.println("========== Upcoming Events ==========");
+            IO.println();
+            IO.println("========== Upcoming Events ==========");
 
-        for (var event : events) {
+            for (var event : events) {
+                IO.println("-------------------------------------");
+                IO.println("Event ID: " + event.getId());
+                IO.println("Title: " + event.getTitle());
+                IO.println("Description: " + event.getDescription());
+                IO.println("Start: " + event.getStartDateTime());
+                IO.println("End: " + event.getEndDateTime());
+                IO.println("Location: " + event.getLocation());
+                IO.println("Capacity: " + event.getCapacity());
+                IO.println("Organizer: " + event.getOrganizer().getName());
+            }
+
             IO.println("-------------------------------------");
-            IO.println("Event ID: " + event.getId());
-            IO.println("Title: " + event.getTitle());
-            IO.println("Description: " + event.getDescription());
-            IO.println("Start: " + event.getStartDateTime());
-            IO.println("End: " + event.getEndDateTime());
-            IO.println("Location: " + event.getLocation());
-            IO.println("Capacity: " + event.getCapacity());
-            IO.println("Organizer: " + event.getOrganizer().getName());
-        }
 
-        IO.println("-------------------------------------");
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            IO.println("Unable to display upcoming events: " + e.getMessage());
+        }
     }
 
     // --------------------------------------------------
@@ -805,36 +816,41 @@ public class ConsoleMenuRunner {
 
     private void displayAllParticipants() {
 
-        List<Participant> participants =
-                participantService.getAllParticipants();
+        try {
+            List<Participant> participants =
+                    participantService.getAllParticipants();
 
-        if (participants.isEmpty()) {
-            IO.println("No participants found.");
-            return;
-        }
-
-        IO.println();
-        IO.println("========== Registered Participants ==========");
-
-        for (Participant participant : participants) {
-
-            IO.println("---------------------------------------------");
-
-            IO.println("Participant ID: " + participant.getId());
-
-            if (participant instanceof IndividualParticipant) {
-                IO.println("Type: Individual");
-            } else if (participant instanceof OrganizationParticipant) {
-                IO.println("Type: Organization");
+            if (participants.isEmpty()) {
+                IO.println("No participants found.");
+                return;
             }
 
-            IO.println("Name: " + participant.getParticipantName());
-            IO.println("Email: " + participant.getEmail());
-            IO.println("Phone: " + participant.getPhoneNumber());
-        }
+            IO.println();
+            IO.println("========== Registered Participants ==========");
 
-        IO.println("---------------------------------------------");
-        IO.println("Total participants: " + participants.size());
+            for (Participant participant : participants) {
+
+                IO.println("---------------------------------------------");
+
+                IO.println("Participant ID: " + participant.getId());
+
+                if (participant instanceof IndividualParticipant) {
+                    IO.println("Type: Individual");
+                } else if (participant instanceof OrganizationParticipant) {
+                    IO.println("Type: Organization");
+                }
+
+                IO.println("Name: " + participant.getParticipantName());
+                IO.println("Email: " + participant.getEmail());
+                IO.println("Phone: " + participant.getPhoneNumber());
+            }
+
+            IO.println("---------------------------------------------");
+            IO.println("Total participants: " + participants.size());
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            IO.println("Unable to display participants: " + e.getMessage());
+        }
     }
 
 }
