@@ -224,8 +224,12 @@ A complete invitation workflow with reliable capacity management.
 
 - [x] Implement the main console menu.
 - [x] Integrate EventService.
+- [x] Integrate OrganizerService.
 - [x] Integrate ParticipantService.
 - [x] Integrate InvitationService.
+- [x] Implement event creation through the console.
+- [x] Implement event updates through the console, including organizer selection.
+- [x] Implement event deletion with confirmation.
 - [x] Implement event listing.
 - [x] Implement participant listing.
 - [x] Implement invitation management.
@@ -234,7 +238,7 @@ A complete invitation workflow with reliable capacity management.
 - [x] Implement participant-specific event views.
 - [ ] Handle application exceptions in the console.
 - [ ] Run end-to-end console workflows.
-- [ ] Execute `mvn clean verify`.
+- [x] Execute `mvn clean verify`.
 - [ ] Review Git commits and update documentation.
 
 **Expected Deliverable:**

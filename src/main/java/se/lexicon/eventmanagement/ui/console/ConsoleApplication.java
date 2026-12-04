@@ -4,9 +4,11 @@ import se.lexicon.eventmanagement.database.DatabaseConfig;
 import se.lexicon.eventmanagement.database.DatabaseConnection;
 import se.lexicon.eventmanagement.repository.jdbc.JdbcEventRepository;
 import se.lexicon.eventmanagement.repository.jdbc.JdbcInvitationRepository;
+import se.lexicon.eventmanagement.repository.jdbc.JdbcOrganizerRepository;
 import se.lexicon.eventmanagement.repository.jdbc.JdbcParticipantRepository;
 import se.lexicon.eventmanagement.service.EventService;
 import se.lexicon.eventmanagement.service.InvitationService;
+import se.lexicon.eventmanagement.service.OrganizerService;
 import se.lexicon.eventmanagement.service.ParticipantService;
 
 public class ConsoleApplication {
@@ -30,6 +32,13 @@ public class ConsoleApplication {
 
         ParticipantService participantService = new ParticipantService(participantRepository);
 
+        // Organizer service
+        JdbcOrganizerRepository organizerRepository =
+                new JdbcOrganizerRepository(databaseConnection);
+
+        OrganizerService organizerService =
+                new OrganizerService(organizerRepository);
+
         // Invitation service
         JdbcInvitationRepository invitationRepository =
                 new JdbcInvitationRepository(
@@ -41,10 +50,12 @@ public class ConsoleApplication {
         InvitationService invitationService =
                 new InvitationService(invitationRepository);
 
+        // Console menu runner
         consoleMenuRunner = new ConsoleMenuRunner(
                 eventService,
                 participantService,
-                invitationService
+                invitationService,
+                organizerService
         );
     }
 

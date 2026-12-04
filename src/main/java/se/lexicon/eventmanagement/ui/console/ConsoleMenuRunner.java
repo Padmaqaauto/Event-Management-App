@@ -5,8 +5,11 @@ import se.lexicon.eventmanagement.exception.EventCapacityExceededException;
 import se.lexicon.eventmanagement.model.*;
 import se.lexicon.eventmanagement.service.EventService;
 import se.lexicon.eventmanagement.service.InvitationService;
+import se.lexicon.eventmanagement.service.OrganizerService;
 import se.lexicon.eventmanagement.service.ParticipantService;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Optional;
 
@@ -15,8 +18,9 @@ public class ConsoleMenuRunner {
     private final EventService eventService;
     private final ParticipantService participantService;
     private final InvitationService invitationService;
+    private final OrganizerService organizerService;
 
-    public ConsoleMenuRunner(EventService eventService,  ParticipantService participantService,  InvitationService invitationService) {
+    public ConsoleMenuRunner(EventService eventService,  ParticipantService participantService,  InvitationService invitationService, OrganizerService organizerService) {
         if (eventService == null) {
             throw new IllegalArgumentException(
                     "Event service cannot be null."
@@ -35,10 +39,17 @@ public class ConsoleMenuRunner {
             );
         }
 
+        if(organizerService == null) {
+            throw new IllegalArgumentException(
+                    "OrganizerService cannot be null."
+            );
+        }
+
         this.menu = new ConsoleMenu();
         this.eventService = eventService;
         this.participantService = participantService;
         this.invitationService = invitationService;
+        this.organizerService = organizerService;
     }
 
     public void run(){
@@ -52,17 +63,11 @@ public class ConsoleMenuRunner {
             switch (choice){
                 case "1" -> registerParticipant();
 
-                case "2" -> IO.println(
-                        "Event creation is not implemented yet."
-                );
+                case "2" -> createEvent();
 
-                case "3" -> IO.println(
-                        "Event update is not implemented yet."
-                );
+                case "3" -> updateEvent();
 
-                case "4" -> IO.println(
-                        "Event deletion is not implemented yet."
-                );
+                case "4" -> deleteEvent();
 
                 case "5" -> createInvitation();
 
@@ -170,7 +175,212 @@ public class ConsoleMenuRunner {
         }
     }
 
+    private void createEvent() {
 
+        IO.println("\n=== Create New Event ===");
+
+        try {
+            String title = menu.readInput("Enter event title: ");
+
+            String description = menu.readInput("Enter event description: ");
+
+            IO.println("Enter start date and time (format: yyyy-MM-ddTHH:mm):");
+            LocalDateTime startDateTime =
+                    LocalDateTime.parse(menu.readInput("Start date and time: "));
+
+            IO.println("Enter end date and time (format: yyyy-MM-ddTHH:mm):");
+            LocalDateTime endDateTime =
+                    LocalDateTime.parse(menu.readInput("End date and time: "));
+
+            String location = menu.readInput("Enter event location: ");
+
+            int capacity = Integer.parseInt(
+                    menu.readInput("Enter event capacity: ")
+            );
+
+            long organizerId = Long.parseLong(
+                    menu.readInput("Enter organizer ID: ")
+            );
+
+            Optional<Organizer> organizerOptional =
+                    organizerService.getOrganizerById(organizerId);
+
+            if (organizerOptional.isEmpty()) {
+                IO.println("Organizer not found with ID: " + organizerId);
+                return;
+            }
+
+            Organizer organizer = organizerOptional.get();
+
+            Event event = new Event(
+                    title,
+                    description,
+                    startDateTime,
+                    endDateTime,
+                    location,
+                    capacity,
+                    organizer
+            );
+
+            Event createdEvent = eventService.createEvent(event);
+
+            IO.println("\nEvent created successfully!");
+            IO.println("Event ID: " + createdEvent.getId());
+            IO.println("Title: " + createdEvent.getTitle());
+            IO.println("Location: " + createdEvent.getLocation());
+            IO.println("Organizer: " + createdEvent.getOrganizer().getName());
+
+        } catch (NumberFormatException | DateTimeParseException e) {
+            IO.println("Invalid input. Please enter a valid number or date/time.");
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            IO.println("Unable to create event: " + e.getMessage());
+        }
+    }
+
+    private void updateEvent() {
+
+        IO.println("\n=== Update Event ===");
+
+        try {
+            long eventId = Long.parseLong(
+                    menu.readInput("Enter event ID: ")
+            );
+
+            Optional<Event> eventOptional = eventService.getEventById(eventId);
+
+            if (eventOptional.isEmpty()) {
+                IO.println("Event not found with ID: " + eventId);
+                return;
+            }
+
+            Event existingEvent = eventOptional.get();
+
+            IO.println("\nCurrent Event Details:");
+            IO.println("Title: " + existingEvent.getTitle());
+            IO.println("Description: " + existingEvent.getDescription());
+            IO.println("Start: " + existingEvent.getStartDateTime());
+            IO.println("End: " + existingEvent.getEndDateTime());
+            IO.println("Location: " + existingEvent.getLocation());
+            IO.println("Capacity: " + existingEvent.getCapacity());
+            IO.println("Organizer: " + existingEvent.getOrganizer().getName());
+
+            IO.println("\nEnter Updated Event Details:");
+
+            String title = menu.readInput("Enter new event title: ");
+
+            String description = menu.readInput("Enter new event description: ");
+
+            IO.println("Enter start date and time (format: yyyy-MM-ddTHH:mm):");
+            LocalDateTime startDateTime =
+                    LocalDateTime.parse(menu.readInput("Start date and time: "));
+
+            IO.println("Enter end date and time (format: yyyy-MM-ddTHH:mm):");
+            LocalDateTime endDateTime =
+                    LocalDateTime.parse(menu.readInput("End date and time: "));
+
+            String location = menu.readInput("Enter new event location: ");
+
+            int capacity = Integer.parseInt(
+                    menu.readInput("Enter new event capacity: ")
+            );
+
+            long organizerId = Long.parseLong(
+                    menu.readInput("Enter new organizer ID: ")
+            );
+
+            Optional<Organizer> organizerOptional =
+                    organizerService.getOrganizerById(organizerId);
+
+            if (organizerOptional.isEmpty()) {
+                IO.println("Organizer not found with ID: " + organizerId);
+                return;
+            }
+
+            Organizer organizer = organizerOptional.get();
+
+            Event updatedEvent = new Event(
+                    existingEvent.getId(),
+                    title,
+                    description,
+                    startDateTime,
+                    endDateTime,
+                    location,
+                    capacity,
+                    organizer,
+                    existingEvent.getCreatedAt(),
+                    existingEvent.getUpdatedAt()
+            );
+
+            Event savedEvent = eventService.updateEvent(updatedEvent);
+
+            IO.println("\nEvent updated successfully!");
+            IO.println("Event ID: " + savedEvent.getId());
+            IO.println("Title: " + savedEvent.getTitle());
+            IO.println("Location: " + savedEvent.getLocation());
+            IO.println("Capacity: " + savedEvent.getCapacity());
+            IO.println("Organizer: " + savedEvent.getOrganizer().getName());
+
+        } catch (NumberFormatException | DateTimeParseException e) {
+            IO.println("Invalid input. Please enter a valid number or date/time.");
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            IO.println("Unable to update event: " + e.getMessage());
+        }
+    }
+
+    private void deleteEvent() {
+
+        IO.println("\n=== Delete Event ===");
+
+        try {
+            long eventId = Long.parseLong(
+                    menu.readInput("Enter event ID: ")
+            );
+
+            Optional<Event> eventOptional = eventService.getEventById(eventId);
+
+            if (eventOptional.isEmpty()) {
+                IO.println("Event not found with ID: " + eventId);
+                return;
+            }
+
+            Event event = eventOptional.get();
+
+            IO.println("\nEvent Details:");
+            IO.println("Event ID: " + event.getId());
+            IO.println("Title: " + event.getTitle());
+            IO.println("Location: " + event.getLocation());
+            IO.println("Start: " + event.getStartDateTime());
+            IO.println("End: " + event.getEndDateTime());
+            IO.println("Organizer: " + event.getOrganizer().getName());
+
+            IO.println("\nWarning: Deleting this event will also delete all its invitations.");
+
+            String confirmation = menu.readInput(
+                    "Are you sure you want to delete this event? (Y/N): "
+            );
+
+            if (!confirmation.equalsIgnoreCase("Y")) {
+                IO.println("Event deletion cancelled.");
+                return;
+            }
+
+            boolean deleted = eventService.deleteEvent(eventId);
+
+            if (deleted) {
+                IO.println("Event deleted successfully!");
+            } else {
+                IO.println("Event could not be deleted. It may no longer exist.");
+            }
+
+        } catch (NumberFormatException e) {
+            IO.println("Invalid input. Please enter a valid event ID.");
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            IO.println("Unable to delete event: " + e.getMessage());
+        }
+    }
 
 
     private void displayUpcomingEvents() {
