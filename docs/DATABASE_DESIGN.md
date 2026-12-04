@@ -1,241 +1,163 @@
+# Database Design - Event Management System
 
-# 🗄️ Database Design — Event Management System
+## 1. Database
 
-## 1. Purpose
+- System: PostgreSQL
+- Database name: `event_management`
+- Schema: `public`
+- Access: JDBC with `PreparedStatement`
 
-This document describes the planned PostgreSQL database structure for the Event Management System.
+The Java JDBC repositories use the following logical table names:
 
-The database will store:
-
-- Organizations
-- Participants
-- Events
-- Invitations
-
-The console and web applications will use the same database through the shared repository layer and JDBC.
-
-## 2. Database
-
-| Property | Value |
+| Java/SQL concept | Table |
 |---|---|
-| Database system | PostgreSQL |
-| Database name | `event_management` |
-| Database access | JDBC |
-| Main schema | `public` |
+| Organizer | `public.organizer` |
+| Event | `public.event` |
+| Participant | `public.participants` |
+| Invitation | `public.invitations` |
 
-## 3. Entity Relationship Diagram
+The repository SQL and domain model are the implementation reference.
+
+## 2. Entity Relationships
 
 ```mermaid
 erDiagram
-    ORGANIZATIONS ||--o{ PARTICIPANTS : has
+    ORGANIZER ||--o{ EVENT : responsible_for
+    EVENT ||--o{ INVITATIONS : has
     PARTICIPANTS ||--o{ INVITATIONS : receives
-    EVENTS ||--o{ INVITATIONS : contains
 
-    ORGANIZATIONS {
-        BIGINT organization_id PK
+    ORGANIZER {
+        BIGINT id PK
         VARCHAR name
-        VARCHAR registration_number UK
+        VARCHAR email UK
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    EVENT {
+        BIGINT id PK
+        VARCHAR title
+        TEXT description
+        TIMESTAMP start_time
+        TIMESTAMP end_time
+        VARCHAR location
+        INTEGER capacity
+        BIGINT organizer_id FK
     }
 
     PARTICIPANTS {
-        BIGINT participant_id PK
+        BIGINT id PK
         VARCHAR participant_type
+        VARCHAR email UK
+        VARCHAR phone_number
         VARCHAR first_name
         VARCHAR last_name
-        VARCHAR email UK
-        VARCHAR phone
-        VARCHAR role_title
-        BIGINT organization_id FK
-    }
-
-    EVENTS {
-        BIGINT event_id PK
-        VARCHAR title
-        TEXT description
-        TIMESTAMPTZ start_date_time
-        TIMESTAMPTZ end_date_time
-        VARCHAR location
-        INTEGER capacity
-        VARCHAR organizer_name
+        VARCHAR organization_name
+        VARCHAR contact_person
     }
 
     INVITATIONS {
-        BIGINT invitation_id PK
+        BIGINT id PK
         BIGINT event_id FK
         BIGINT participant_id FK
         VARCHAR status
-        TIMESTAMPTZ invited_at
-        TIMESTAMPTZ responded_at
+        TIMESTAMP created_at
     }
 ```
 
-## 4. Table Design
+## 3. Organizer Table
 
-### 4.1 `organizations`
+`public.organizer` stores the responsible staff/contact for an event.
 
-Stores organizations registered with the community center.
+Expected fields:
 
-| Column | Type | Constraints | Description |
-|---|---|---|---|
-| `organization_id` | BIGINT | Primary key, generated | Unique organization ID |
-| `name` | VARCHAR(150) | NOT NULL | Organization name |
-| `registration_number` | VARCHAR(80) | UNIQUE, nullable | Organization registration number |
+- `id`: generated primary key.
+- `name`: required.
+- `email`: required and unique.
+- `created_at`, `updated_at`: timestamps.
 
-### 4.2 `participants`
+`public.event.organizer_id` references `public.organizer.id`.
 
-Stores both individual participants and organization representatives.
+## 4. Event Table
 
-A single table is used for both participant types. The `participant_type` column identifies the type.
+`public.event` stores event details.
 
-| Column | Type | Constraints | Description |
-|---|---|---|---|
-| `participant_id` | BIGINT | Primary key, generated | Unique participant ID |
-| `participant_type` | VARCHAR(40) | NOT NULL | `INDIVIDUAL` or `ORGANIZATION_REPRESENTATIVE` |
-| `first_name` | VARCHAR(100) | NOT NULL | First name |
-| `last_name` | VARCHAR(100) | NOT NULL | Last name |
-| `email` | VARCHAR(255) | NOT NULL, UNIQUE | Participant email |
-| `phone` | VARCHAR(30) | Nullable | Phone number |
-| `role_title` | VARCHAR(100) | Nullable | Representative's role |
-| `organization_id` | BIGINT | Nullable foreign key | Associated organization |
+| Column | Implementation/constraint |
+|---|---|
+| `id` | Generated primary key |
+| `title` | Required |
+| `description` | Text |
+| `start_time` | Required timestamp |
+| `end_time` | Required timestamp |
+| `location` | Required |
+| `capacity` | Positive integer |
+| `organizer_id` | Required foreign key |
 
-Rules:
+The event end time must be later than start time.
 
-- An `INDIVIDUAL` must have `organization_id` set to NULL.
-- An `ORGANIZATION_REPRESENTATIVE` must have an `organization_id`.
-- `role_title` is optional.
+## 5. Unified Participant Table
 
-### 4.3 `events`
+`public.participants` stores both participant subclasses.
 
-Stores events organized by the community center.
+| Column | Purpose |
+|---|---|
+| `id` | Generated primary key |
+| `participant_type` | `INDIVIDUAL` or `ORGANIZATION` |
+| `email` | Required, unique |
+| `phone_number` | Required by the current model/repository |
+| `first_name` | Required for individuals |
+| `last_name` | Required for individuals |
+| `organization_name` | Required for organization participants |
+| `contact_person` | Required for organization participants |
 
-| Column | Type | Constraints | Description |
-|---|---|---|---|
-| `event_id` | BIGINT | Primary key, generated | Unique event ID |
-| `title` | VARCHAR(200) | NOT NULL | Event title |
-| `description` | TEXT | NOT NULL | Event description |
-| `start_date_time` | TIMESTAMPTZ | NOT NULL | Event start |
-| `end_date_time` | TIMESTAMPTZ | NOT NULL | Event end |
-| `location` | VARCHAR(255) | NOT NULL | Event location |
-| `capacity` | INTEGER | NOT NULL, greater than zero | Maximum accepted participants |
-| `organizer_name` | VARCHAR(150) | NOT NULL | Responsible staff contact |
+An individual row sets organization-specific fields to `NULL`. An organization participant row sets first name and last name to `NULL`.
 
-`TIMESTAMPTZ` stores a timestamp with time zone information. Application date/time handling must use a consistent timezone strategy.
+This table is intentionally unified; there is no separate `organizations` table in the actual implementation.
 
-### 4.4 `invitations`
+## 6. Invitations Table
 
-Stores invitations sent to participants.
+`public.invitations` connects events and participants.
 
-| Column | Type | Constraints | Description |
-|---|---|---|---|
-| `invitation_id` | BIGINT | Primary key, generated | Unique invitation ID |
-| `event_id` | BIGINT | NOT NULL, foreign key | Related event |
-| `participant_id` | BIGINT | NOT NULL, foreign key | Invited participant |
-| `status` | VARCHAR(20) | NOT NULL | Invitation status |
-| `invited_at` | TIMESTAMPTZ | NOT NULL | Invitation creation time |
-| `responded_at` | TIMESTAMPTZ | Nullable | Last response time |
+- `id`: generated primary key.
+- `event_id`: foreign key to `public.event.id`, cascade delete.
+- `participant_id`: foreign key to `public.participants.id`, cascade delete.
+- `status`: `PENDING`, `ACCEPTED`, or `DECLINED`.
+- `created_at`: creation timestamp.
 
-Supported statuses:
+Required integrity rules:
 
-- `PENDING`
-- `ACCEPTED`
-- `DECLINED`
+- `UNIQUE (event_id, participant_id)` prevents duplicate invitations.
+- The status column should be checked against the three supported values.
+- Only `ACCEPTED` invitations consume event capacity.
+- The available place count is `capacity - COUNT(ACCEPTED invitations)`.
 
-A unique constraint on `(event_id, participant_id)` prevents duplicate invitations.
+## 7. Transaction Behavior
 
-## 5. Table Relationships
+Invitation acceptance is handled in a JDBC transaction:
 
-### Organization and Participant
+1. Disable automatic commit.
+2. Find the invitation's event.
+3. Lock the event row with `SELECT ... FOR UPDATE`.
+4. Read and lock the invitation status.
+5. If changing to `ACCEPTED`, count accepted invitations.
+6. Reject the update if the count is at capacity.
+7. Commit a successful status update.
+8. Roll back on validation or SQL failure.
 
-- An organization can have zero or many representatives.
-- Each organization representative belongs to one organization.
-- An individual participant is not linked to an organization.
+Event and invitation repository operations use `PreparedStatement` and close JDBC resources with try-with-resources.
 
-### Event and Invitation
+## 8. SQL File Status
 
-- An event can have zero or many invitations.
-- Each invitation belongs to one event.
+There are two SQL-related project resources:
 
-### Participant and Invitation
+- `src/main/resources/schema.sql`: Contains only CREATE TABLE statements for the four application tables: organizer, event, participants, and invitations. Primary keys, foreign keys, unique constraints, and check constraints are included in the table definitions.
+- `src/main/java/se/lexicon/eventmanagement/EventManagementApplication.sql`: 
+    Contains SQL examples organised by table:
+    - CRUD queries for all four tables.
+    - SELECT, WHERE, ORDER BY, LIKE, and date filtering.
+    - INNER JOIN and LEFT JOIN examples.
+    - Invitation status and attendance queries.
+    - Accepted participant counts and available-place calculations.
+    - A transaction example.
 
-- A participant can receive zero or many invitations.
-- Each invitation belongs to one participant.
-
-### Event and Participant
-
-There is a many-to-many relationship between events and participants, represented by the `invitations` table.
-
-The invitation table stores the relationship and the participant's response.
-
-## 6. Important Database Rules
-
-### Duplicate Invitation Prevention
-
-The constraint:
-
-```sql
-UNIQUE (event_id, participant_id)
-```
-
-ensures that the same participant cannot be invited to the same event more than once.
-
-### Capacity Validation
-
-Only invitations with the status `ACCEPTED` count towards event capacity.
-
-The available places are:
-
-```text
-Available Places = Event Capacity - Accepted Invitation Count
-```
-
-Capacity validation must happen in the service layer and inside a database transaction.
-
-### Transaction Strategy for Acceptance
-
-When an invitation is accepted:
-
-1. Start a transaction.
-2. Lock the corresponding event row using `SELECT ... FOR UPDATE`.
-3. Retrieve the invitation and check its current status.
-4. Verify that the event has not started.
-5. Count the accepted invitations for the event.
-6. If the invitation is not already accepted, compare the count with capacity.
-7. Update the invitation status if a place is available.
-8. Commit the transaction.
-9. Roll back the transaction when a validation or database error occurs.
-
-Locking the event row serializes competing acceptance requests for the same event, provided all acceptance operations follow this transaction strategy.
-
-### Capacity Updates
-
-Before reducing event capacity:
-
-1. Retrieve the current accepted invitation count.
-2. Compare the count with the proposed capacity.
-3. Reject the update if the proposed capacity is lower than accepted attendance.
-4. Save the updated capacity only when the rule is satisfied.
-
-
-
-## 7. Data Integrity Considerations
-
-- Use primary keys for all tables.
-- Use foreign keys to maintain relationships.
-- Use unique constraints to prevent duplicate records.
-- Use check constraints for supported values and valid ranges.
-- Use transactions for operations involving multiple dependent queries.
-- Use parameterized SQL statements in Java.
-- Avoid deleting historical records without an explicit business rule.
-- Keep database credentials outside the Git repository.
-
-## 8. Timezone Considerations
-
-The database uses `TIMESTAMPTZ` for event and invitation timestamps.
-
-The application must use a consistent timezone strategy when reading and writing timestamps. Java should use suitable date/time types, such as `OffsetDateTime` or `Instant`, for values representing actual points in time.
-
-The application should format timestamps for users in the intended display timezone.
-
----
-
-**Document Status:** Database Design Planning
+Documentation should describe the repository's actual table names and columns: `organizer`, `event`, `participants`, and `invitations`.

@@ -1,130 +1,114 @@
+# UML Domain Model - Event Management System
 
-# 🧩 UML Domain Model — Event Management System
+## 1. Domain Classes
 
-## 1. Purpose
+The implementation uses an abstract `Participant` with two concrete subclasses.
 
-This document describes the main domain entities, their responsibilities, and their relationships.
+### Participant
 
-The model represents participants, organizations, events, and invitations.
+Common fields:
 
-## 2. Main Domain Entities
+- `id`
+- `email`
+- `phoneNumber`
 
-### 2.1 Participant
+The abstract method `getParticipantName()` provides a display name for each participant type.
 
-`Participant` is the abstract base class for people registered in the system.
+### IndividualParticipant
 
-Common information:
+- `firstName`
+- `lastName`
 
-- Participant ID
-- First name
-- Last name
-- Email
-- Phone number
+Its display name is the first and last name. It is not associated with an organization.
 
-Two participant types inherit from this class:
+### OrganizationParticipant
 
-- `IndividualParticipant`
-- `OrganizationRepresentative`
+- `organizationName`
+- `contactPerson`
 
-### 2.2 IndividualParticipant
+It represents a person or contact acting for a company or organization. The current implementation stores organization name and contact person in the participant record; it does not contain a separate organization entity or organization CRUD module.
 
-Represents a person registered independently.
+### Organizer
 
-It inherits the common participant information and is not associated with an organization.
+- `id`
+- `name`
+- `email`
+- `createdAt`
+- `updatedAt`
 
-### 2.3 OrganizationRepresentative
+An organizer is the responsible staff/contact associated with an event.
 
-Represents a person registered on behalf of an organization.
+### Event
 
-It inherits the common participant information and is associated with one organization.
+- `id`
+- `title`
+- `description`
+- `startDateTime`
+- `endDateTime`
+- `location`
+- `capacity`
+- `organizer`
+- `createdAt`
+- `updatedAt`
 
-It may also have a role or position title.
+### Invitation
 
-### 2.4 Organization
+- `id`
+- `event`
+- `participant`
+- `status`
+- `createdAt`
 
-Represents an organization registered with the community center.
+### InvitationStatus
 
-An organization can have multiple representatives.
-
-### 2.5 Event
-
-Represents an event organized by the community center.
-
-Event information includes:
-
-- Event ID
-- Title
-- Description
-- Start date and time
-- End date and time
-- Location
-- Capacity
-- Organizer name
-
-### 2.6 Invitation
-
-Represents an invitation sent to a participant for a particular event.
-
-It contains:
-
-- Invitation ID
-- Invitation status
-- Invitation creation date and time
-- Response date and time
-
-The invitation status is represented by the `InvitationStatus` enum.
-
-### 2.7 InvitationStatus
-
-Supported values:
+Supported enum values:
 
 - `PENDING`
 - `ACCEPTED`
 - `DECLINED`
 
-## 3. Domain Class Diagram
+## 2. Class Diagram
 
 ```mermaid
 classDiagram
     class Participant {
         <<abstract>>
-        -long participantId
-        -String firstName
-        -String lastName
+        -long id
         -String email
-        -String phone
-        +getDisplayName() String
+        -String phoneNumber
+        +getParticipantName() String
     }
 
     class IndividualParticipant {
+        -String firstName
+        -String lastName
     }
 
-    class OrganizationRepresentative {
-        -String roleTitle
+    class OrganizationParticipant {
+        -String organizationName
+        -String contactPerson
     }
 
-    class Organization {
-        -long organizationId
+    class Organizer {
+        -long id
         -String name
-        -String registrationNumber
+        -String email
     }
 
     class Event {
-        -long eventId
+        -long id
         -String title
         -String description
         -LocalDateTime startDateTime
         -LocalDateTime endDateTime
         -String location
         -int capacity
-        -String organizerName
     }
 
     class Invitation {
-        -long invitationId
+        -long id
         -InvitationStatus status
-        -LocalDateTime invitedAt
-        -LocalDateTime respondedAt
+        -LocalDateTime createdAt
     }
 
     class InvitationStatus {
@@ -135,88 +119,47 @@ classDiagram
     }
 
     Participant <|-- IndividualParticipant
-    Participant <|-- OrganizationRepresentative
-
-    Organization "1" <-- "0..*" OrganizationRepresentative : represents
-
+    Participant <|-- OrganizationParticipant
+    Organizer "1" --> "0..*" Event : responsible for
     Event "1" --> "0..*" Invitation : has
     Participant "1" --> "0..*" Invitation : receives
-
-    Invitation --> InvitationStatus : has status
+    Invitation --> InvitationStatus : has
 ```
 
-## 4. Relationship Explanation
+## 3. Relationships
 
-| Relationship | Cardinality | Explanation |
-|---|---|---|
-| Participant to IndividualParticipant | Inheritance | An individual participant is a type of participant |
-| Participant to OrganizationRepresentative | Inheritance | An organization representative is a type of participant |
-| Organization to OrganizationRepresentative | One-to-many | One organization can have multiple representatives |
-| Event to Invitation | One-to-many | One event can have multiple invitations |
-| Participant to Invitation | One-to-many | One participant can receive multiple invitations |
-| Invitation to Event | Many-to-one | Each invitation belongs to one event |
-| Invitation to Participant | Many-to-one | Each invitation belongs to one participant |
+| Relationship | Explanation |
+|---|---|
+| `IndividualParticipant` inherits `Participant` | It represents a person registered independently |
+| `OrganizationParticipant` inherits `Participant` | It represents an organization representative/contact |
+| `Organizer` to `Event` | An event identifies the responsible organizer |
+| `Event` to `Invitation` | An event can have multiple invitations |
+| `Participant` to `Invitation` | A participant can receive invitations to multiple events |
+| `Invitation` to `InvitationStatus` | The response is represented by a Java enum |
 
-A unique constraint on the combination of event and participant ensures that a participant cannot receive duplicate invitations for the same event.
+The `(event_id, participant_id)` invitation pair must be unique in the database.
 
-## 5. Important Domain Rules
-
-### Participant Rules
-
-- Every participant must have a unique participant ID.
-- An individual participant must not be associated with an organization.
-- An organization representative must be associated with an existing organization.
-- Email addresses must be valid.
-- Email addresses must be unique in the participant registry.
-
-### Organization Rules
-
-- An organization must have a name.
-- An organization may have multiple representatives.
-- An organization cannot be deleted while referenced by existing representatives unless an explicit deletion policy is implemented.
-
-### Event Rules
-
-- Event title, description, location, and organizer information are required.
-- Event end date and time must be later than the start date and time.
-- Capacity must be greater than zero.
-- Capacity cannot be reduced below the accepted participant count.
-
-### Invitation Rules
-
-- Each invitation belongs to one event and one participant.
-- The same participant can be invited only once to an event.
-- New invitations cannot be created after the event has started.
-- Only accepted invitations consume capacity.
-- Invitation response changes must be validated against event start time and available capacity.
-
-## 6. Application Layer Diagram
-
-The domain model is used by the shared service and repository layers.
+## 4. Layer Responsibilities
 
 ```mermaid
-flowchart TD
-    CV[Console View] --> CC[Console Controller]
-    WV[JSP Web View] --> WC[Servlet Controller]
-
-    CC --> S[Shared Service Layer]
-    WC --> S
-
+flowchart LR
+    C[Console Menu and Runner] --> S[Services]
     S --> R[Repository Interfaces]
-    R --> JR[JDBC Repository Implementations]
-    JR --> DB[(PostgreSQL Database)]
+    R --> J[JDBC Repositories]
+    J --> D[(PostgreSQL)]
 ```
 
-## 7. Design Notes
+- Constructors enforce domain invariants.
+- Services enforce application operations and invitation capacity checks.
+- Repositories perform SQL operations and object mapping.
+- The console layer collects input and displays results.
 
-- The `Participant` class is abstract because the application registers specific participant types.
-- Common participant fields and behaviour belong in the base class.
-- Participant-specific information belongs in the relevant subclass.
-- `InvitationStatus` should be implemented as a Java enum.
-- Service classes should enforce business rules.
-- Repository classes should handle persistence rather than business decisions.
-- The console and web controllers should use the same services.
+## 5. Domain Rules
 
----
-
-**Document Status:** Domain Modelling
+- Individual names and organization participant fields must be present.
+- Email and required phone values must be present.
+- Event end time must be later than start time.
+- Event capacity must be greater than zero.
+- One participant cannot receive duplicate invitations for one event.
+- Only `ACCEPTED` invitations consume capacity.
+- Status values must be one of the three enum constants.

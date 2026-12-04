@@ -1,168 +1,100 @@
+# Project Documentation Checklist - Event Management System
 
-# 📚 Project Documentation Checklist — Event Management System
+## 1. Core Documents
 
-Use this checklist to verify that the repository contains the necessary project documentation and that the documents reflect the actual implementation.
+- [x] `README.md`
+- [x] `docs/PROJECT_OVERVIEW.md`
+- [x] `docs/REQUIREMENTS.md`
+- [x] `docs/APP_FLOWCHART.md`
+- [x] `docs/UML_DOMAIN_MODEL.md`
+- [x] `docs/DATABASE_DESIGN.md`
+- [x] `docs/IMPLEMENTATION.md`
+- [x] `docs/PROJECT_CHECKLIST.md`
+- [x] `docs/TEST_PLAN.md`
 
-## 1. Core Project Documentation
+## 2. Scope
 
-- [x] `README.md` — Project introduction, features, technology stack, architecture, setup, and usage.
-- [x] `PROJECT_OVERVIEW.md` — Background, goals, scope, users, and expected outcomes.
-- [x] `REQUIREMENTS.md` — Functional requirements, non-functional requirements, business rules, and acceptance criteria.
-- [x] `APP_FLOWCHART.md` — Main application workflows and transaction flow.
-- [x] `UML_DOMAIN_MODEL.md` — Domain classes, inheritance, and relationships.
-- [x] `DATABASE_DESIGN.md` — Database tables, constraints, relationships, and example queries.
-- [x] `IMPLEMENTATION_PLAN.md` — Development phases and deliverables.
-- [x] `PROJECT_CHECKLIST.md` — Implementation progress tracking.
-- [x] `TEST_PLAN.md` — Test approach and test scenarios.
-- [ ] `PROJECT_COMPLETION_REPORT_TEMPLATE.md` — Final project report template.
+- [x] Console application is the mandatory application interface.
+- [x] Web interface is not described as mandatory.
+- [x] Spring/Spring MVC is not described as mandatory.
+- [x] Tomcat and WAR deployment are not described as mandatory.
+- [x] MockMvc and web controller testing are not described as mandatory.
+- [x] Authentication and authorization are out of mandatory scope.
+- [x] Any future web work is clearly optional.
 
-## 2. Project Setup Documentation
+## 3. Project Setup
 
-- [ ] Document the required Java version.
-- [ ] Document the Maven version or required build environment.
-- [ ] Document PostgreSQL installation or setup requirements.
-- [ ] Document the Tomcat version.
-- [ ] Document how to clone the repository.
-- [ ] Document how to configure the database connection.
-- [ ] Document how to run Maven tests.
-- [ ] Document how to build the WAR file.
-- [ ] Document how to start the console application.
-- [ ] Document how to deploy the web application.
+- [x] Java 25 documented.
+- [x] Maven JAR packaging documented.
+- [x] PostgreSQL/JDBC documented.
+- [x] Database environment variables documented.
+- [x] Maven build command documented.
+- [x] Console run command documented.
+- [ ] Confirm Java 25 is available in the final execution environment.
+- [ ] Record final build result.
 
-## 3. Database Documentation
+## 4. Database
 
-- [ ] Database name is documented.
-- [ ] Database creation instructions are available.
-- [ ] SQL table creation scripts are available.
-- [ ] Primary keys are documented.
-- [ ] Foreign keys are documented.
-- [ ] Unique constraints are documented.
-- [ ] Check constraints are documented.
-- [ ] Table relationships are explained.
-- [ ] Important SQL queries are documented.
-- [ ] Sample development data is available, if needed.
-- [ ] Database credentials are not included in the repository.
+- [x] Database name documented.
+- [x] Actual table names documented.
+- [x] Unified participant table documented.
+- [x] Invitations and foreign keys documented.
+- [x] Unique invitation pair documented.
+- [x] SQL file status documented.
+- [ ] Main `schema.sql` corrected and validated.
+- [ ] Database credentials remain outside source control.
 
-## 4. Architecture Documentation
+## 5. Architecture
 
-- [ ] MVC architecture is explained.
-- [ ] Model responsibilities are documented.
-- [ ] Console view responsibilities are documented.
-- [ ] Web view responsibilities are documented.
-- [ ] Console controller responsibilities are documented.
-- [ ] Servlet controller responsibilities are documented.
-- [ ] Service layer responsibilities are documented.
-- [ ] Repository layer responsibilities are documented.
-- [ ] JDBC connection management is explained.
-- [ ] Shared business logic is explained.
-- [ ] Console and web interfaces are shown using the same services.
+- [x] Model responsibility documented.
+- [x] Service responsibility documented.
+- [x] Repository responsibility documented.
+- [x] JDBC implementation responsibility documented.
+- [x] Console responsibility documented.
+- [x] Shared web architecture removed.
+- [x] Actual package structure reflected.
 
-## 5. Console Application Documentation
+## 6. Console
 
-- [ ] Console startup instructions are documented.
-- [ ] Main menu options are documented.
-- [ ] Participant operations are documented.
-- [ ] Organization operations are documented.
-- [ ] Event operations are documented.
-- [ ] Invitation operations are documented.
-- [ ] Attendance operations are documented.
-- [ ] Input validation behaviour is documented.
-- [ ] Example console output or screenshots are included.
+- [x] Entry point documented.
+- [x] Main menu options documented.
+- [x] Participant registration documented.
+- [x] Event operations documented.
+- [x] Invitation operations documented.
+- [x] Attendance operations documented.
+- [ ] Console workflow test results recorded.
 
-## 6. Web Application Documentation
+## 7. UML and Domain Modeling
 
-- [ ] Web startup and deployment instructions are documented.
-- [ ] Tomcat configuration is documented.
-- [ ] WAR build instructions are documented.
-- [ ] Dashboard page is documented.
-- [ ] Participant pages are documented.
-- [ ] Organization pages are documented.
-- [ ] Event pages are documented.
-- [ ] Invitation pages are documented.
-- [ ] Attendance pages are documented.
-- [ ] Form validation behaviour is documented.
-- [ ] Example screenshots are included.
+- [x] `Participant` inheritance documented.
+- [x] `IndividualParticipant` documented.
+- [x] `OrganizationParticipant` documented.
+- [x] No separate organization entity invented.
+- [x] Event and organizer relationship documented.
+- [x] Event/invitation/participant relationships documented.
+- [x] `InvitationStatus` enum documented.
 
-## 7. Business Rules Documentation
+## 8. Testing
 
-- [ ] Participant type rules are documented.
-- [ ] Organization representative relationship is documented.
-- [ ] Event validation rules are documented.
-- [ ] Duplicate invitation prevention is documented.
-- [ ] Invitation statuses are documented.
-- [ ] Event capacity rules are documented.
-- [ ] Transaction handling for invitation acceptance is documented.
-- [ ] Invitation response timing rules are documented.
-- [ ] Attendance calculation is documented.
+- [x] JUnit 5 documented.
+- [x] Unit test areas documented.
+- [x] Repository integration tests documented.
+- [x] Transaction/concurrency tests documented.
+- [x] Console test gaps documented.
+- [ ] Actual test execution result recorded.
+- [ ] Test database usage approved/documented.
 
-## 8. Testing Documentation
+## 9. Git and CI
 
-- [ ] Unit testing approach is documented.
-- [ ] Repository integration testing approach is documented.
-- [ ] Database test requirements are documented.
-- [ ] Console test scenarios are documented.
-- [ ] Web test scenarios are documented.
-- [ ] Cross-interface test scenarios are documented.
-- [ ] Transaction and capacity tests are documented.
-- [ ] Test execution results are recorded.
-- [ ] Important defects and resolutions are documented.
+- [x] Git and feature-branch workflow documented.
+- [x] GitHub Actions Maven workflow retained.
+- [ ] Workflow is confirmed to run with Java 25.
+- [ ] Artifact upload matches JAR packaging.
 
-## 9. Build and CI Documentation
+## 10. Final Review
 
-- [ ] Maven build command is documented.
-- [ ] Maven test command is documented.
-- [ ] Java version is configured consistently.
-- [ ] GitHub Actions workflow is documented.
-- [ ] Push branch triggers are documented.
-- [ ] Pull request triggers are documented.
-- [ ] Manual workflow trigger is documented.
-- [ ] WAR artifact upload is documented.
-- [ ] CI build and test results are verified.
-
-## 10. Security and Configuration Documentation
-
-- [ ] Database credentials are supplied outside source control.
-- [ ] `.gitignore` excludes local configuration and sensitive files.
-- [ ] User input validation is documented.
-- [ ] PreparedStatement usage is documented.
-- [ ] Error handling does not expose stack traces to users.
-- [ ] Web pages safely render user-provided information.
-- [ ] Data-changing web operations use POST.
-- [ ] Authentication and authorization limitations are clearly stated.
-- [ ] The first version is not presented as a secure public staff application.
-
-## 11. Final Repository Review
-
-- [ ] All Markdown documents are stored in the `docs/` directory, except the root README.
-- [ ] Every document has a clear title.
-- [ ] Each document contains complete content.
-- [ ] No planning text is accidentally left outside a document.
-- [ ] Mermaid diagrams render correctly.
-- [ ] File names in the README match the actual repository files.
-- [ ] Documentation matches the implemented features.
-- [ ] Outdated requirements and diagrams have been updated.
-- [ ] No passwords, tokens, or other secrets are committed.
-- [ ] The final project completion report is filled in.
-- [ ] The repository is ready for review and demonstration.
-
-## 12. Suggested Documentation Directory
-
-```text
-docs/
-├── PROJECT_OVERVIEW.md
-├── REQUIREMENTS.md
-├── APP_FLOWCHART.md
-├── UML_DOMAIN_MODEL.md
-├── DATABASE_DESIGN.md
-├── IMPLEMENTATION_PLAN.md
-├── PROJECT_CHECKLIST.md
-├── TEST_PLAN.md
-├── PROJECT_COMPLETION_REPORT_TEMPLATE.md
-└── PROJECT_DOCUMENTATION_CHECKLIST.md
-```
-
-The root `README.md` should remain in the repository's top-level directory.
-
----
-
-**Documentation Status:** Planning and Review
+- [x] No web features presented as mandatory.
+- [x] No separate organization CRUD presented as mandatory.
+- [x] No invented acceptance rules presented as original assignment rules.
+- [x] Actual implementation gaps are visible.
+- [ ] Final build, tests, and SQL validation are recorded.
