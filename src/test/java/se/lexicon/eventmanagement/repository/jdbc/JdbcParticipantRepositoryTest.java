@@ -2,15 +2,14 @@
 package se.lexicon.eventmanagement.repository.jdbc;
 
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import se.lexicon.eventmanagement.database.DatabaseConfig;
 import se.lexicon.eventmanagement.database.DatabaseConnection;
 import se.lexicon.eventmanagement.model.IndividualParticipant;
 import se.lexicon.eventmanagement.model.OrganizationParticipant;
 import se.lexicon.eventmanagement.model.Participant;
+import se.lexicon.eventmanagement.testutil.TestDatabaseSupport;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -30,25 +29,7 @@ class JdbcParticipantRepositoryTest {
 
     @BeforeEach
     void setUp() {
-
-        DatabaseConfig databaseConfig;
-
-        try {
-            databaseConfig = new DatabaseConfig();
-        } catch (IllegalStateException exception) {
-
-            if ("Set DB_PASSWORD or configure db.password"
-                    .equals(exception.getMessage())) {
-
-                Assumptions.abort(
-                        "Skipping JDBC integration test: database password is not configured"
-                );
-            }
-
-            throw exception;
-        }
-
-        databaseConnection = new DatabaseConnection(databaseConfig);
+        databaseConnection = TestDatabaseSupport.createDatabaseConnection();
 
         participantRepository =
                 new JdbcParticipantRepository(databaseConnection);
@@ -431,21 +412,31 @@ class JdbcParticipantRepositoryTest {
             return;
         }
 
-        String sql = """
-                DELETE FROM public.participants
-                WHERE id = ?
-                """;
+        Throwable cleanupFailure = null;
+        String sql = "DELETE FROM public.participants WHERE id = ?";
 
-        try (Connection connection = databaseConnection.getConnection();
-             PreparedStatement statement =
-                     connection.prepareStatement(sql)) {
-
-            for (Long id : savedParticipantIds) {
+        for (Long id : savedParticipantIds) {
+            try (Connection connection = databaseConnection.getConnection();
+                 PreparedStatement statement = connection.prepareStatement(sql)) {
                 statement.setLong(1, id);
                 statement.executeUpdate();
+            } catch (SQLException | RuntimeException | Error failure) {
+                if (cleanupFailure == null) {
+                    cleanupFailure = failure;
+                } else {
+                    cleanupFailure.addSuppressed(failure);
+                }
             }
         }
 
-        savedParticipantIds.clear();
+        if (cleanupFailure instanceof SQLException exception) {
+            throw exception;
+        }
+        if (cleanupFailure instanceof RuntimeException exception) {
+            throw exception;
+        }
+        if (cleanupFailure instanceof Error error) {
+            throw error;
+        }
     }
 }

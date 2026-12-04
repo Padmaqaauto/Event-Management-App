@@ -144,7 +144,16 @@ The PostgreSQL database must be available and the database credentials must be c
 
 JUnit tests cover domain models, services, JDBC repositories, organizer retrieval, and some database transaction behavior.
 
-Repository integration tests perform database inserts and deletes. Run them only against a disposable test database or a database where test cleanup is explicitly approved.
+JDBC repository integration tests use a separate PostgreSQL database named `event_management_test` at `localhost:5434`. A test-only safety guard checks the configured JDBC URL before a test can open a connection and rejects any database other than `event_management_test`. The four JDBC repository test classes create their own fixtures, use generated database IDs, and clean up only those fixtures, respecting foreign-key order.
+
+Set the test URL in PowerShell before running the JDBC tests:
+
+```powershell
+$env:DB_URL = 'jdbc:postgresql://localhost:5434/event_management_test'
+mvn '-Dtest=JdbcEventRepositoryTest,JdbcInvitationRepositoryTest,JdbcOrganizerRepositoryTest,JdbcParticipantRepositoryTest' test
+```
+
+Configure `DB_USERNAME` and `DB_PASSWORD` in the environment as usual; never put the password in the command or source files. Apply `src/main/resources/schema.sql` to the test database before the first run. Do not point integration tests at `event_management` or another database.
 
 Unit and model tests do not require persistent database records. The existing `ConsoleMenuTest` and `EventManagementApplicationTest` classes do not contain meaningful test cases.
 

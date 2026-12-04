@@ -61,7 +61,23 @@ Mockito is not currently configured in `pom.xml`.
 
 ## 4. Repository Integration Areas
 
-Repository tests should use a disposable PostgreSQL test database:
+Repository tests use the isolated PostgreSQL database `event_management_test` at `localhost:5434`. The shared test-only helper `se.lexicon.eventmanagement.testutil.TestDatabaseSupport` validates the configured JDBC URL before returning a `DatabaseConnection`; it rejects missing, malformed, or unexpected URLs, including the application database `event_management`. This restriction is test-only and does not change production connection configuration.
+
+Before running the JDBC repository tests:
+
+1. Create `event_management_test` and apply `src/main/resources/schema.sql`.
+2. Set `DB_URL` to `jdbc:postgresql://localhost:5434/event_management_test`.
+3. Configure `DB_USERNAME` and `DB_PASSWORD` securely through environment variables.
+4. Run the integration tests:
+
+```powershell
+$env:DB_URL = 'jdbc:postgresql://localhost:5434/event_management_test'
+mvn '-Dtest=JdbcEventRepositoryTest,JdbcInvitationRepositoryTest,JdbcOrganizerRepositoryTest,JdbcParticipantRepositoryTest' test
+```
+
+Do not run these tests against `event_management` or any database containing user data. The tests create their own fixtures with generated IDs and clean up only those records. Event and invitation fixtures delete dependent events/invitations before their organizer and participant fixtures.
+
+Repository integration coverage includes:
 
 - Participant insert, update, find, list, and delete.
 - Event insert, update, find, list, and delete.
@@ -74,7 +90,7 @@ Repository tests should use a disposable PostgreSQL test database:
 - Transaction rollback.
 - Concurrent acceptance of the final available place.
 
-Integration tests must not use personal or demonstration database records. Tests that insert/delete records must clean up their own fixtures.
+Integration tests must not use personal or demonstration database records. If `DB_URL` is missing or points anywhere other than the approved test database endpoint, the safety guard fails before test SQL can execute.
 
 ## 5. Console Test Scenarios
 
@@ -111,7 +127,7 @@ Database tests should verify:
 
 ## 7. Current Test Status
 
-The project contains meaningful JUnit tests for models and services and repository integration test classes.
+The project contains meaningful JUnit tests for models and services and repository integration test classes. On December 4, 2026, the four JDBC repository classes ran against `event_management_test`: 51 tests passed with no failures, errors, or skips.
 
 The following test classes are currently empty and provide no coverage:
 
