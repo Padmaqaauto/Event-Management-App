@@ -2,19 +2,19 @@
 package se.lexicon.eventmanagement.repository.jdbc;
 
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import se.lexicon.eventmanagement.database.DatabaseConfig;
 import se.lexicon.eventmanagement.database.DatabaseConnection;
 import se.lexicon.eventmanagement.model.Event;
 import se.lexicon.eventmanagement.model.Organizer;
+import se.lexicon.eventmanagement.testutil.TestDatabaseSupport;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -22,38 +22,21 @@ class JdbcEventRepositoryTest {
 
     private DatabaseConnection databaseConnection;
     private JdbcEventRepository eventRepository;
+    private JdbcOrganizerRepository organizerRepository;
+    private Organizer savedOrganizer;
+    private Long savedOrganizerId;
     private Event savedEvent;
 
     @BeforeEach
-    void setUp() {
-        DatabaseConfig databaseConfig;
-        try {
-            databaseConfig = new DatabaseConfig();
-        } catch (IllegalStateException exception) {
-            if ("Set DB_PASSWORD or configure db.password".equals(exception.getMessage())) {
-                Assumptions.abort("Skipping JDBC integration test: database password is not configured");
-            }
-            throw exception;
-        }
-
-        databaseConnection = new DatabaseConnection(databaseConfig);
-
+    void setUp() throws SQLException {
+        databaseConnection = TestDatabaseSupport.createDatabaseConnection();
         eventRepository = new JdbcEventRepository(databaseConnection);
+        organizerRepository = new JdbcOrganizerRepository(databaseConnection);
+        savedOrganizer = createOrganizer();
     }
 
     @Test
     void saveShouldInsertEventAndReturnGeneratedValues() {
-
-        // Arrange: Create an organizer with an existing database ID
-        LocalDateTime now = LocalDateTime.now();
-
-        Organizer organizer = new Organizer(
-                1L,
-                "Mather",
-                "Mathew.williams@gmail.com",
-                now,
-                now
-        );
 
         // Arrange: Create a new event
         Event event = new Event(
@@ -63,7 +46,7 @@ class JdbcEventRepositoryTest {
                 LocalDateTime.of(2027, 1, 15, 12, 0),
                 "Malmo",
                 20,
-                organizer
+                savedOrganizer
         );
 
         // Act: Save the event in PostgreSQL
@@ -82,17 +65,6 @@ class JdbcEventRepositoryTest {
     @Test
     void findByIdShouldReturnEventWhenIdExists() {
 
-        // Arrange: Create an existing organizer
-        LocalDateTime now = LocalDateTime.now();
-
-        Organizer organizer = new Organizer(
-                1L,
-                "Mather",
-                "Mathew.williams@gmail.com",
-                now,
-                now
-        );
-
         // Arrange: Create and save an event
         Event event = new Event(
                 "Find Event Test",
@@ -101,7 +73,7 @@ class JdbcEventRepositoryTest {
                 LocalDateTime.of(2027, 2, 10, 12, 0),
                 "Malmo",
                 25,
-                organizer
+                savedOrganizer
         );
 
         savedEvent = eventRepository.save(event);
@@ -116,7 +88,7 @@ class JdbcEventRepositoryTest {
         assertEquals(25, foundEvent.get().getCapacity());
 
         // Verify the organizer details
-        assertEquals("Mather", foundEvent.get().getOrganizer().getName());
+        assertEquals(savedOrganizer.getName(), foundEvent.get().getOrganizer().getName());
     }
 
     @Test
@@ -136,17 +108,6 @@ class JdbcEventRepositoryTest {
     @Test
     void findAllShouldReturnAllEvents() {
 
-        // Arrange: Create an organizer
-        LocalDateTime now = LocalDateTime.now();
-
-        Organizer organizer = new Organizer(
-                1L,
-                "Mather",
-                "Mathew.williams@gmail.com",
-                now,
-                now
-        );
-
         // Arrange: Create and save a test event
         Event event = new Event(
                 "Find All Test Event",
@@ -155,7 +116,7 @@ class JdbcEventRepositoryTest {
                 LocalDateTime.of(2027, 3, 10, 12, 0),
                 "Malmo",
                 30,
-                organizer
+                savedOrganizer
         );
 
         savedEvent = eventRepository.save(event);
@@ -180,23 +141,12 @@ class JdbcEventRepositoryTest {
                 .orElseThrow();
 
         assertEquals("Find All Test Event", foundEvent.getTitle());
-        assertEquals("Mather", foundEvent.getOrganizer().getName());
+        assertEquals(savedOrganizer.getName(), foundEvent.getOrganizer().getName());
     }
 
 
     @Test
     void updateShouldModifyExistingEvent() {
-
-        // Arrange: Create an organizer
-        LocalDateTime now = LocalDateTime.now();
-
-        Organizer organizer = new Organizer(
-                1L,
-                "Mather",
-                "Mathew.williams@gmail.com",
-                now,
-                now
-        );
 
         // Arrange: Create and save the original event
         Event originalEvent = new Event(
@@ -206,7 +156,7 @@ class JdbcEventRepositoryTest {
                 LocalDateTime.of(2027, 4, 10, 12, 0),
                 "Malmo",
                 20,
-                organizer
+                savedOrganizer
         );
 
         savedEvent = eventRepository.save(originalEvent);
@@ -220,7 +170,7 @@ class JdbcEventRepositoryTest {
                 LocalDateTime.of(2027, 4, 10, 13, 0),
                 "Lund",
                 35,
-                organizer,
+                savedOrganizer,
                 savedEvent.getCreatedAt(),
                 savedEvent.getUpdatedAt()
         );
@@ -246,16 +196,7 @@ class JdbcEventRepositoryTest {
     @Test
     void updateShouldThrowExceptionWhenEventDoesNotExist() {
 
-        // Arrange: Create an organizer
         LocalDateTime now = LocalDateTime.now();
-
-        Organizer organizer = new Organizer(
-                1L,
-                "Mather",
-                "Mathew.williams@gmail.com",
-                now,
-                now
-        );
 
         // Arrange: Create an event with an ID that does not exist
         Event nonExistingEvent = new Event(
@@ -266,7 +207,7 @@ class JdbcEventRepositoryTest {
                 LocalDateTime.of(2027, 5, 10, 12, 0),
                 "Malmo",
                 20,
-                organizer,
+                savedOrganizer,
                 now,
                 now
         );
@@ -282,17 +223,6 @@ class JdbcEventRepositoryTest {
     @Test
     void deleteByIdShouldDeleteExistingEvent() {
 
-        // Arrange: Create an organizer
-        LocalDateTime now = LocalDateTime.now();
-
-        Organizer organizer = new Organizer(
-                1L,
-                "Mather",
-                "Mathew.williams@gmail.com",
-                now,
-                now
-        );
-
         // Arrange: Create and save an event
         Event event = new Event(
                 "Delete Test Event",
@@ -301,7 +231,7 @@ class JdbcEventRepositoryTest {
                 LocalDateTime.of(2027, 6, 10, 12, 0),
                 "Malmo",
                 20,
-                organizer
+                savedOrganizer
         );
 
         savedEvent = eventRepository.save(event);
@@ -347,20 +277,74 @@ class JdbcEventRepositoryTest {
 
     @AfterEach
     void cleanUp() throws SQLException {
+        if (databaseConnection == null) {
+            return;
+        }
 
-        // Delete the test event so repeated test runs do not
-        // leave additional test records in the database.
-        if (savedEvent != null) {
+        Throwable cleanupFailure = null;
+        try {
+            if (savedEvent != null) {
+                eventRepository.deleteById(savedEvent.getId());
+            }
+        } catch (RuntimeException | Error failure) {
+            cleanupFailure = failure;
+        }
 
-            String sql = "DELETE FROM public.event WHERE id = ?";
-
-            try (Connection connection = databaseConnection.getConnection();
-                 PreparedStatement statement = connection.prepareStatement(sql)) {
-
-                statement.setLong(1, savedEvent.getId());
-
-                statement.executeUpdate();
+        try {
+            if (savedOrganizerId != null) {
+                String sql = "DELETE FROM public.organizer WHERE id = ?";
+                try (Connection connection = databaseConnection.getConnection();
+                     PreparedStatement statement = connection.prepareStatement(sql)) {
+                    statement.setLong(1, savedOrganizerId);
+                    statement.executeUpdate();
+                }
+            }
+        } catch (SQLException | RuntimeException | Error exception) {
+            if (cleanupFailure == null) {
+                cleanupFailure = exception;
+            } else {
+                cleanupFailure.addSuppressed(exception);
             }
         }
+
+        if (cleanupFailure instanceof SQLException exception) {
+            throw exception;
+        }
+        if (cleanupFailure instanceof RuntimeException exception) {
+            throw exception;
+        }
+        if (cleanupFailure instanceof Error error) {
+            throw error;
+        }
+    }
+
+    private Organizer createOrganizer() throws SQLException {
+        String sql = """
+                INSERT INTO public.organizer (name, email)
+                VALUES (?, ?)
+                RETURNING id
+                """;
+        String name = "Event Repository Test Organizer";
+        String email = "event-repository-" + UUID.randomUUID() + "@test.com";
+
+        long organizerId;
+        try (Connection connection = databaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, name);
+            statement.setString(2, email);
+
+            try (var resultSet = statement.executeQuery()) {
+                if (!resultSet.next()) {
+                    throw new SQLException("Test organizer could not be created.");
+                }
+                organizerId = resultSet.getLong("id");
+            }
+        }
+
+        savedOrganizerId = organizerId;
+        return organizerRepository.findById(organizerId)
+                .orElseThrow(() -> new SQLException(
+                        "Created test organizer could not be retrieved."
+                ));
     }
 }

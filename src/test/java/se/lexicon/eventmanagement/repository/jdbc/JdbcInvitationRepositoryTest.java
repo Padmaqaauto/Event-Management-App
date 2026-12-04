@@ -2,11 +2,9 @@
 package se.lexicon.eventmanagement.repository.jdbc;
 
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import se.lexicon.eventmanagement.database.DatabaseConfig;
 import se.lexicon.eventmanagement.database.DatabaseConnection;
 import se.lexicon.eventmanagement.model.Event;
 import se.lexicon.eventmanagement.model.IndividualParticipant;
@@ -14,9 +12,7 @@ import se.lexicon.eventmanagement.model.Invitation;
 import se.lexicon.eventmanagement.model.InvitationStatus;
 import se.lexicon.eventmanagement.model.Organizer;
 import se.lexicon.eventmanagement.model.Participant;
-import se.lexicon.eventmanagement.repository.EventRepository;
-import se.lexicon.eventmanagement.repository.ParticipantRepository;
-
+import se.lexicon.eventmanagement.testutil.TestDatabaseSupport;
 
 import se.lexicon.eventmanagement.exception.EventCapacityExceededException;
 
@@ -40,38 +36,24 @@ class JdbcInvitationRepositoryTest {
     private JdbcEventRepository eventRepository;
     private JdbcParticipantRepository participantRepository;
     private JdbcInvitationRepository invitationRepository;
+    private JdbcOrganizerRepository organizerRepository;
 
     private Event savedEvent;
+    private Long savedOrganizerId;
     private Participant savedParticipant;
     private Participant savedSecondParticipant;
 
     @BeforeEach
-    void setUp() {
-
-        DatabaseConfig databaseConfig;
-
-        try {
-            databaseConfig = new DatabaseConfig();
-        } catch (IllegalStateException exception) {
-
-            if ("Set DB_PASSWORD or configure db.password"
-                    .equals(exception.getMessage())) {
-
-                Assumptions.abort(
-                        "Skipping JDBC integration test: database password is not configured"
-                );
-            }
-
-            throw exception;
-        }
-
-        databaseConnection = new DatabaseConnection(databaseConfig);
+    void setUp() throws SQLException {
+        databaseConnection = TestDatabaseSupport.createDatabaseConnection();
 
         eventRepository =
                 new JdbcEventRepository(databaseConnection);
 
         participantRepository =
                 new JdbcParticipantRepository(databaseConnection);
+        organizerRepository =
+                new JdbcOrganizerRepository(databaseConnection);
 
         invitationRepository = new JdbcInvitationRepository(
                 databaseConnection,
@@ -545,9 +527,7 @@ class JdbcInvitationRepositoryTest {
 
         CountDownLatch startSignal = new CountDownLatch(1);
 
-        ExecutorService executor = Executors.newFixedThreadPool(2);
-
-        try {
+        try (ExecutorService executor = Executors.newFixedThreadPool(2)) {
 
             Future<Boolean> firstResult = executor.submit(() -> {
 
@@ -591,9 +571,6 @@ class JdbcInvitationRepositoryTest {
                     .count();
 
             assertEquals(1, acceptedCount);
-
-        } finally {
-            executor.shutdownNow();
         }
     }
 
@@ -601,18 +578,11 @@ class JdbcInvitationRepositoryTest {
     // HELPER METHODS
     // --------------------------------------------------
 
-    private void createTestFixtures() {
+    private void createTestFixtures() throws SQLException {
 
         LocalDateTime now = LocalDateTime.now();
 
-        // Use the existing organizer record with ID 1
-        Organizer organizer = new Organizer(
-                1L,
-                "Mather",
-                "Mathew.williams@gmail.com",
-                now,
-                now
-        );
+        Organizer organizer = createOrganizer();
 
         // Create a unique event for this test
         Event event = new Event(
@@ -679,7 +649,16 @@ class JdbcInvitationRepositoryTest {
             statement.setInt(1, capacity);
             statement.setLong(2, savedEvent.getId());
 
-            statement.executeUpdate();
+            int rowsUpdated = statement.executeUpdate();
+            if (rowsUpdated != 1) {
+                throw new SQLException(
+                        "Expected to update capacity for event ID "
+                                + savedEvent.getId()
+                                + ", but updated "
+                                + rowsUpdated
+                                + " rows."
+                );
+            }
         }
     }
 
@@ -694,24 +673,95 @@ class JdbcInvitationRepositoryTest {
             return;
         }
 
-        // Delete the test event first.
-        // ON DELETE CASCADE removes its invitations.
-        if (savedEvent != null) {
+        Throwable cleanupFailure = null;
 
-            eventRepository.deleteById(savedEvent.getId());
+        try {
+            if (savedEvent != null) {
+                eventRepository.deleteById(savedEvent.getId());
+            }
+        } catch (RuntimeException | Error failure) {
+            cleanupFailure = failure;
         }
 
-        // Delete the test participant.
-        // ON DELETE CASCADE also removes any remaining invitations.
-        if (savedParticipant != null) {
-
-            participantRepository.deleteById(savedParticipant.getId());
+        try {
+            if (savedParticipant != null) {
+                participantRepository.deleteById(savedParticipant.getId());
+            }
+        } catch (RuntimeException | Error failure) {
+            if (cleanupFailure == null) {
+                cleanupFailure = failure;
+            } else {
+                cleanupFailure.addSuppressed(failure);
+            }
         }
 
-        // Delete the second test participant, if one was created.
-        if (savedSecondParticipant != null) {
-
-            participantRepository.deleteById(savedSecondParticipant.getId());
+        try {
+            if (savedSecondParticipant != null) {
+                participantRepository.deleteById(savedSecondParticipant.getId());
+            }
+        } catch (RuntimeException | Error failure) {
+            if (cleanupFailure == null) {
+                cleanupFailure = failure;
+            } else {
+                cleanupFailure.addSuppressed(failure);
+            }
         }
+
+        try {
+            if (savedOrganizerId != null) {
+                String sql = "DELETE FROM public.organizer WHERE id = ?";
+                try (Connection connection = databaseConnection.getConnection();
+                     PreparedStatement statement = connection.prepareStatement(sql)) {
+                    statement.setLong(1, savedOrganizerId);
+                    statement.executeUpdate();
+                }
+            }
+        } catch (SQLException | RuntimeException | Error failure) {
+            if (cleanupFailure == null) {
+                cleanupFailure = failure;
+            } else {
+                cleanupFailure.addSuppressed(failure);
+            }
+        }
+
+        if (cleanupFailure instanceof SQLException exception) {
+            throw exception;
+        }
+        if (cleanupFailure instanceof RuntimeException exception) {
+            throw exception;
+        }
+        if (cleanupFailure instanceof Error error) {
+            throw error;
+        }
+    }
+
+    private Organizer createOrganizer() throws SQLException {
+        String sql = """
+                INSERT INTO public.organizer (name, email)
+                VALUES (?, ?)
+                RETURNING id
+                """;
+        String name = "Invitation Repository Test Organizer";
+        String email = "invitation-organizer-" + UUID.randomUUID() + "@test.com";
+
+        long organizerId;
+        try (Connection connection = databaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, name);
+            statement.setString(2, email);
+
+            try (var resultSet = statement.executeQuery()) {
+                if (!resultSet.next()) {
+                    throw new SQLException("Test organizer could not be created.");
+                }
+                organizerId = resultSet.getLong("id");
+            }
+        }
+
+        savedOrganizerId = organizerId;
+        return organizerRepository.findById(organizerId)
+                .orElseThrow(() -> new SQLException(
+                        "Created test organizer could not be retrieved."
+                ));
     }
 }

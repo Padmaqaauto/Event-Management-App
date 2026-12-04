@@ -2,13 +2,12 @@
 package se.lexicon.eventmanagement.repository.jdbc;
 
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-import se.lexicon.eventmanagement.database.DatabaseConfig;
 import se.lexicon.eventmanagement.database.DatabaseConnection;
 import se.lexicon.eventmanagement.model.Organizer;
+import se.lexicon.eventmanagement.testutil.TestDatabaseSupport;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -29,25 +28,7 @@ class JdbcOrganizerRepositoryTest {
 
     @BeforeEach
     void setUp() {
-
-        DatabaseConfig databaseConfig;
-
-        try {
-            databaseConfig = new DatabaseConfig();
-        } catch (IllegalStateException exception) {
-
-            if ("Set DB_PASSWORD or configure db.password"
-                    .equals(exception.getMessage())) {
-
-                Assumptions.abort(
-                        "Skipping JDBC integration test: database password is not configured"
-                );
-            }
-
-            throw exception;
-        }
-
-        databaseConnection = new DatabaseConnection(databaseConfig);
+        databaseConnection = TestDatabaseSupport.createDatabaseConnection();
 
         organizerRepository =
                 new JdbcOrganizerRepository(databaseConnection);
@@ -215,22 +196,31 @@ class JdbcOrganizerRepositoryTest {
             return;
         }
 
-        String sql = """
-                DELETE FROM public.organizer
-                WHERE id = ?
-                """;
+        Throwable cleanupFailure = null;
+        String sql = "DELETE FROM public.organizer WHERE id = ?";
 
-        try (
-                Connection connection = databaseConnection.getConnection();
-                PreparedStatement statement = connection.prepareStatement(sql)
-        ) {
-
-            for (Long id : savedOrganizerIds) {
+        for (Long id : savedOrganizerIds) {
+            try (Connection connection = databaseConnection.getConnection();
+                 PreparedStatement statement = connection.prepareStatement(sql)) {
                 statement.setLong(1, id);
                 statement.executeUpdate();
+            } catch (SQLException | RuntimeException | Error failure) {
+                if (cleanupFailure == null) {
+                    cleanupFailure = failure;
+                } else {
+                    cleanupFailure.addSuppressed(failure);
+                }
             }
         }
 
-        savedOrganizerIds.clear();
+        if (cleanupFailure instanceof SQLException exception) {
+            throw exception;
+        }
+        if (cleanupFailure instanceof RuntimeException exception) {
+            throw exception;
+        }
+        if (cleanupFailure instanceof Error error) {
+            throw error;
+        }
     }
 }
