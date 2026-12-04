@@ -10,6 +10,7 @@ This project is a standalone Java console application for a community center. St
 - Event create, update, and delete operations with validated date/time range and positive capacity.
 - Organizer registration to enable event setup.
 - Invitation creation and `PENDING`, `ACCEPTED`, and `DECLINED` status management.
+- Filter event invitations by `ALL`, `PENDING`, `ACCEPTED`, or `DECLINED` from console option 8.
 - Duplicate invitation prevention and accepted-attendance capacity enforcement.
 - Listings for upcoming events, event invitations, participant events, accepted attendance, and registered participants.
 

@@ -639,6 +639,20 @@ public class ConsoleMenuRunner {
                 return;
             }
 
+            Optional<InvitationStatus> statusFilter =
+                    readInvitationStatusFilter();
+            if (statusFilter.isPresent()) {
+                invitations = invitationService.filterInvitationsByStatus(
+                        invitations,
+                        statusFilter.get()
+                );
+            }
+
+            if (invitations.isEmpty()) {
+                IO.println("No invitations match the selected status.");
+                return;
+            }
+
             // Step 5: Display event information
             IO.println();
             IO.println("Event ID: " + event.getId());
@@ -676,6 +690,36 @@ public class ConsoleMenuRunner {
         } catch (IllegalArgumentException | IllegalStateException e) {
 
             IO.println("Unable to display event participants: " + e.getMessage());
+        }
+    }
+
+    private Optional<InvitationStatus> readInvitationStatusFilter() {
+        while (true) {
+            IO.println("Select invitation status filter:");
+            IO.println("1. All invitations");
+            IO.println("2. Pending");
+            IO.println("3. Accepted");
+            IO.println("4. Declined");
+
+            String choice = menu.readInput("Enter your choice:");
+
+            switch (choice) {
+                case "1" -> {
+                    return Optional.empty();
+                }
+                case "2" -> {
+                    return Optional.of(InvitationStatus.PENDING);
+                }
+                case "3" -> {
+                    return Optional.of(InvitationStatus.ACCEPTED);
+                }
+                case "4" -> {
+                    return Optional.of(InvitationStatus.DECLINED);
+                }
+                default -> IO.println(
+                        "Invalid status filter. Please select an option from 1 to 4."
+                );
+            }
         }
     }
 
