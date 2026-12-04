@@ -436,6 +436,8 @@ public class ConsoleMenuRunner {
                 IO.println("End: " + event.getEndDateTime());
                 IO.println("Location: " + event.getLocation());
                 IO.println("Capacity: " + event.getCapacity());
+                IO.println("Available Spots: "
+                        + invitationService.getAvailableSpots(event));
                 IO.println("Organizer: " + event.getOrganizer().getName());
             }
 

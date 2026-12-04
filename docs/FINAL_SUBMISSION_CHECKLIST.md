@@ -32,6 +32,7 @@
 - [x] Accepted invitations are counted for capacity and attendance.
 - [x] Event invitations can be filtered by all statuses, pending, accepted, or declined.
 - [x] `InvitationService.getAvailableSpots()` calculates available places and has unit coverage.
+- [x] Upcoming event listings display available spots using the invitation service calculation.
 
 ## SQL and JDBC
 

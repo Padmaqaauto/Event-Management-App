@@ -671,6 +671,27 @@ class InvitationServiceTest {
     }
 
     @Test
+    void getAvailableSpotsShouldReflectInvitationStatusChanges() {
+        Event event = createEvent(3);
+        Invitation invitation = createInvitation(
+                1L,
+                event,
+                createParticipant(1L),
+                InvitationStatus.PENDING
+        );
+        invitationRepository.save(invitation);
+
+        assertEquals(3, invitationService.getAvailableSpots(event));
+
+        invitationService.updateInvitationStatus(
+                invitation.getId(),
+                InvitationStatus.ACCEPTED
+        );
+
+        assertEquals(2, invitationService.getAvailableSpots(event));
+    }
+
+    @Test
     void getAvailableSpotsShouldThrowExceptionWhenEventIsNull() {
 
         assertThrows(

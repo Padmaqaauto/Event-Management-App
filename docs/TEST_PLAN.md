@@ -50,6 +50,7 @@ Mockito is not currently configured in `pom.xml`.
 - Filtering event invitations by each supported status and preserving the all-status listing.
 - Duplicate invitation rejection.
 - Capacity available/full behavior.
+- Available spots are recalculated after an invitation status changes.
 - Already-accepted invitation behavior.
 - Available places calculation.
 

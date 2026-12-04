@@ -34,7 +34,7 @@ Isolated PostgreSQL verification passed all four JDBC repository integration tes
 | 4 | Delete Event | `deleteEvent()` confirms the requested deletion and calls `EventService.deleteEvent()`. |
 | 5 | Invite Participant to Event | `createInvitation()` resolves the event and participant and calls `InvitationService.createInvitation()`, which rejects duplicates. |
 | 6 | Update Invitation Status | `updateInvitationStatus()` reads an invitation ID and supported status, then calls `InvitationService.updateInvitationStatus()`. |
-| 7 | View Upcoming Events | `displayUpcomingEvents()` calls `EventService.getUpcomingEvents()` and displays the chronologically sorted future events. |
+| 7 | View Upcoming Events | `displayUpcomingEvents()` calls `EventService.getUpcomingEvents()` and displays the chronologically sorted future events with available spots from `InvitationService.getAvailableSpots(event)`. |
 | 8 | View Participants and Invitations for an Event | `displayParticipantsForEvent()` retrieves invitations once, offers `ALL`, `PENDING`, `ACCEPTED`, and `DECLINED` filters through `InvitationService.filterInvitationsByStatus()`, and displays matching participant information and invitation status. |
 | 9 | View Events for a Participant | `displayEventsForParticipant()` retrieves invitations for the participant and displays the associated events. |
 | 10 | View Attendance List | `displayAttendanceList()` selects accepted invitations for an event and displays the attendee list. |
