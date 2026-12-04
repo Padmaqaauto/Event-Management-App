@@ -58,7 +58,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     A([Start]) --> B[Read event fields]
-    B --> C[Register organizer first if none exists]
+    B --> C[Ensure an organizer is registered using option 12 if needed]
     C --> D[Select existing organizer ID]
     D --> E[Construct Event]
     E --> F{Title, dates, location, capacity, organizer valid?}

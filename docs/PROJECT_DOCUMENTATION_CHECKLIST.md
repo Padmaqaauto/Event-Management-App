@@ -11,6 +11,9 @@
 - [x] `docs/IMPLEMENTATION.md`
 - [x] `docs/PROJECT_CHECKLIST.md`
 - [x] `docs/TEST_PLAN.md`
+- [x] `docs/PROJECT_SUMMARY.md`
+- [x] `docs/PROJECT_COMPLETION_REPORT.md`
+- [x] `docs/FINAL_SUBMISSION_CHECKLIST.md`
 
 ## 2. Scope
 
@@ -30,8 +33,7 @@
 - [x] Database environment variables documented.
 - [x] Maven build command documented.
 - [x] Console run command documented.
-- [ ] Confirm Java 25 is available in the final execution environment.
-- [ ] Record final build result.
+- [x] Full Maven verification recorded: 186 passed, 0 failures, errors, or skips.
 
 ## 4. Database
 
@@ -41,7 +43,8 @@
 - [x] Invitations and foreign keys documented.
 - [x] Unique invitation pair documented.
 - [x] SQL file status documented.
-- [ ] Main `schema.sql` corrected and validated.
+- [x] SQL file and constraints reviewed statically.
+- [x] Earlier application and verification of `schema.sql` against dedicated PostgreSQL test database recorded.
 - [ ] Database credentials remain outside source control.
 
 ## 5. Architecture
@@ -63,7 +66,7 @@
 - [x] Event operations documented.
 - [x] Invitation operations documented.
 - [x] Attendance operations documented.
-- [ ] Console workflow test results recorded.
+- [x] Exit-only console smoke output recorded; individual menu workflows remain untested.
 
 ## 7. UML and Domain Modeling
 
@@ -84,9 +87,9 @@
 - [x] Unit test areas documented.
 - [x] Repository integration tests documented.
 - [x] Transaction/concurrency tests documented.
-- [x] Console test gaps documented.
-- [ ] Actual test execution result recorded.
-- [ ] Test database usage approved/documented.
+- [x] Selected unit test result recorded (137 passed on JDK 27).
+- [x] Dedicated test database endpoint documented.
+- [x] JDBC integration (51 passed) and full Maven verification (186 passed, no failures/errors/skips) recorded.
 
 ## 9. Git and CI
 
@@ -100,5 +103,5 @@
 - [x] No web features presented as mandatory.
 - [x] No separate organization CRUD presented as mandatory.
 - [x] No invented acceptance rules presented as original assignment rules.
-- [x] Actual implementation gaps are visible.
-- [ ] Final build, tests, and SQL validation are recorded.
+- [x] Final implementation status and verification evidence are recorded.
+- [x] Database-backed verification and test database cleanup are recorded.

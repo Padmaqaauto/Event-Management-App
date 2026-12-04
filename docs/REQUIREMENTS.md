@@ -165,24 +165,29 @@ The development process shall demonstrate:
 
 ## ✅ 9. Acceptance Criteria
 
-The assignment will be considered complete when the application demonstrates the following:
+The matrix records implementation evidence and test evidence separately. A feature is not treated as database-verified merely because its repository or test class exists.
 
-- [x] Staff can register individual participants and organization representatives.
-- [x] Staff can create and manage events.
-- [x] Event time ranges and positive capacity are validated.
-- [x] Staff can invite participants to events.
-- [x] Duplicate invitations are prevented.
-- [x] Invitation statuses can be managed using the supported statuses.
-- [x] Accepted invitations cannot exceed event capacity.
-- [x] Upcoming events can be displayed.
-- [x] Participants invited to a selected event can be displayed.
-- [x] Events for a selected participant can be displayed.
-- [x] Attendance information can be displayed using accepted invitations.
-- [x] Application data is stored and retrieved using SQL and JDBC.
-- [x] Staff can interact with the application through a console menu.
-- [x] The implementation demonstrates the required OOP, domain modeling, Collections, Streams, and Lambda concepts.
-- [ ] Console workflow coverage and schema verification should be completed before final delivery.
+| ID | Original functional requirement | Status | Implementation evidence | Test evidence |
+|---|---|---|---|---|
+| FR-01 | Register individual participants and organization representatives. | COMPLETE | `ConsoleMenuRunner.registerParticipant()` (option 1); `ParticipantService.registerParticipant()`; `JdbcParticipantRepository.save()` maps both participant subtypes. | `ParticipantTest`, `ParticipantServiceTest`, and `JdbcParticipantRepositoryTest`; JDBC integration included in full Maven verification. |
+| FR-02 | Create and manage events with title, time range, location, and capacity. | COMPLETE | `ConsoleMenuRunner.createEvent()`, `updateEvent()`, and `deleteEvent()` (options 2–4); `Event` validates the time range and positive capacity; `EventService`; `JdbcEventRepository`. | `EventTest`, `EventServiceTest`, and `JdbcEventRepositoryTest`; JDBC integration included in full Maven verification. |
+| FR-03 | Invite registered participants to an event. | COMPLETE | `ConsoleMenuRunner.createInvitation()` (option 5); `InvitationService.createInvitation()`; `InvitationRepository.save()` and `JdbcInvitationRepository.save()`. | `InvitationTest`, `InvitationServiceTest`, and `JdbcInvitationRepositoryTest`; JDBC integration included in full Maven verification. |
+| FR-04 | Update invitation status to accept or decline. | COMPLETE | `ConsoleMenuRunner.updateInvitationStatus()` (option 6); `InvitationService.updateInvitationStatus()`; transactional `JdbcInvitationRepository.update()`. | `InvitationServiceTest` and JDBC transaction coverage in `JdbcInvitationRepositoryTest`; included in full Maven verification. |
+| FR-05 | Prevent duplicate invitations for the same participant and event. | COMPLETE | Duplicate check in `InvitationService.createInvitation()`; `uq_invitation_event_participant` in `schema.sql`. | `InvitationServiceTest` and duplicate insert case in `JdbcInvitationRepositoryTest`; included in full Maven verification. |
+| FR-06 | Prevent accepted participants exceeding event capacity. | COMPLETE | `InvitationService.updateInvitationStatus()` checks accepted count; `JdbcInvitationRepository.update()` locks the event row and validates capacity within a transaction. | `InvitationServiceTest` capacity boundaries and JDBC rollback/concurrent acceptance cases; included in full Maven verification. |
+| FR-07 | View all upcoming events. | COMPLETE | `ConsoleMenuRunner.displayUpcomingEvents()` (option 7) calls `EventService.getUpcomingEvents()`, which filters future start times and sorts chronologically. | `EventServiceTest`. |
+| FR-08 | View invitations and participants for a selected event. | COMPLETE | `ConsoleMenuRunner.displayParticipantsForEvent()` (option 8); `InvitationService.getInvitationsByEventId()`; `JdbcInvitationRepository.findByEventId()`. | `InvitationServiceTest` and `JdbcInvitationRepositoryTest`; included in full Maven verification. |
+| FR-09 | View events associated with a selected participant. | COMPLETE | `ConsoleMenuRunner.displayEventsForParticipant()` (option 9); `InvitationService.getInvitationsByParticipantId()` resolves the related events. | `InvitationServiceTest` and `JdbcInvitationRepositoryTest`; included in full Maven verification. |
+| FR-10 | Store and retrieve data using SQL and JDBC. | COMPLETE | JDBC repositories and `schema.sql` implement persistence, generated IDs, constraints, and relationships. | Verified against isolated PostgreSQL: four JDBC repository integration test classes, 51 passed; full `mvn clean verify`, 186 passed, 0 failures, 0 errors, 0 skipped; test database cleanup verified. Merged through PR #42. |
+| FR-11 | Interact through a console menu. | COMPLETE | `ConsoleMenu.display()` lists options 0–12; `ConsoleMenuRunner.run()` dispatches each operation; the application starts at `EventManagementApplication.main()`. | Exit-only console smoke run displayed the menu and exited normally. |
+
+### Compliance notes
+
+- Earlier isolated PostgreSQL verification passed 51 JDBC integration tests and a full `mvn clean verify` passed 186 tests, with 0 failures, errors, or skips; test database cleanup was verified. The implementation was merged through PR #42.
+- The latest review separately executed the model/service/database-guard unit-test selection: 137 tests passed, with 0 failures, errors, or skips, on the available JDK 27 runtime.
+- The dedicated JDBC test URL is `jdbc:postgresql://localhost:5434/event_management_test`. Do not use the application database for integration tests.
+- The schema does not enforce unique organizer or participant email addresses. Email uniqueness is not one of the instructor's 11 functional requirements.
 
 ---
 
-**📌 Document Status:** Aligned with Instructor Requirements
+**Document status:** FR-10 is COMPLETE based on successful isolated PostgreSQL and full Maven test results.

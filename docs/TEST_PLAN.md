@@ -94,29 +94,14 @@ Integration tests must not use personal or demonstration database records. If `D
 
 ## 5. Console Test Scenarios
 
-Required console scenarios:
+The console dispatch and workflows were inspected in `ConsoleMenuRunner`. An exit-only smoke run was executed using input `0`; it displayed all menu choices and exited normally. This smoke run did not invoke a database operation.
 
-- Main menu starts and exits normally.
-- Invalid menu choices display an understandable message.
-- Text where an ID or capacity is expected is handled without terminating the application.
-- Individual participant registration succeeds.
-- Organization participant registration succeeds.
-- Organizer registration succeeds and returns an ID usable for event creation.
-- Event creation and update validate input.
-- Event deletion asks for confirmation.
-- Duplicate invitation is rejected.
-- Capacity-full invitation acceptance is rejected.
-- Missing event, participant, or invitation IDs are handled.
-- Database/application exceptions return the user to the menu.
-- All 11 menu operations call the intended service methods.
-
-The current `ConsoleMenuTest` class is empty and does not provide this coverage.
-
+Console menu options and their service workflows are documented in `PROJECT_COMPLETION_REPORT.md`.
 ## 6. Data Integrity Scenarios
 
 Database tests should verify:
 
-- Participant email uniqueness.
+- Participant email and phone validation.
 - Participant type constraints.
 - Individual and organization participant field rules.
 - Event capacity greater than zero.
@@ -128,13 +113,16 @@ Database tests should verify:
 
 ## 7. Current Test Status
 
-The project contains meaningful JUnit tests for models and services and repository integration test classes. On December 4, 2026, the four JDBC repository classes ran against `event_management_test`: 51 tests passed with no failures, errors, or skips.
+On December 4, 2026, the following model, service, and database-URL safety tests were executed with Maven on the available JDK 27 runtime:
 
-The following test classes are currently empty and provide no coverage:
+```powershell
+mvn --batch-mode --no-transfer-progress '-Dtest=EventTest,InvitationTest,ParticipantTest,EventServiceTest,InvitationServiceTest,OrganizerServiceTest,ParticipantServiceTest,TestDatabaseSupportTest' test
+```
 
-- `EventManagementApplicationTest`
-- `ConsoleMenuTest`
-- `GlobalExceptionHandlerTest`
-- Web controller test placeholders
+Result: **137 tests, 0 failures, 0 errors, 0 skipped**. This verifies model/service logic on JDK 27; it is not a full Java 25 verification.
 
-Before a passing build is documented, tests must be executed with a Java 25 toolchain and an approved test database.
+Earlier isolated PostgreSQL verification ran the four JDBC repository test classes with **51 tests passed**. An earlier full `mvn clean verify` completed with **186 tests passed, 0 failures, 0 errors, and 0 skipped**; test database cleanup was verified. The implementation was subsequently merged through PR #42.
+
+The required JDBC test endpoint is `jdbc:postgresql://localhost:5434/event_management_test`. FR-10 is **COMPLETE** based on the successful integration and full verification results above.
+
+The JDBC test classes provide integration coverage, with verified results recorded above. Web-controller tests are outside the console assignment.

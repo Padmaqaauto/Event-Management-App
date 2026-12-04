@@ -100,7 +100,14 @@ The implemented JDBC repositories expect these main tables:
 
 Schema and application connection configuration must match `src/main/resources/schema.sql`, `application.properties`, and `application-local.properties`.
 
-The database design document and UML documentation describe the intended and implemented relationships. `schema.sql` should be reviewed and corrected before relying on it as an executable database initialization script.
+Create the database, then apply `src/main/resources/schema.sql` to initialize its tables and constraints. The SQL file defines the organizer, event, participants, and invitations tables. `CREATE TABLE IF NOT EXISTS` does not migrate an already existing table; review existing databases before applying schema changes.
+
+For example, with PostgreSQL command-line tools installed:
+
+```powershell
+createdb -p 5434 event_management
+psql -p 5434 -d event_management -f src/main/resources/schema.sql
+```
 
 ## Configuration
 
@@ -117,18 +124,26 @@ Environment variables take precedence:
 
 Database credentials must not be committed to Git.
 
+For example, set the connection values in the PowerShell session used to launch the program. Replace placeholders locally; do not put real passwords in documentation or source control:
+
+```powershell
+$env:DB_URL = 'jdbc:postgresql://localhost:5434/event_management'
+$env:DB_USERNAME = '<your-database-user>'
+$env:DB_PASSWORD = '<your-database-password>'
+```
+
 ## Build
 
-Use Java 25 and Maven:
+Use Java 25 and Maven. To create the JAR without running tests:
+
+```powershell
+mvn -DskipTests package
+```
+
+For full build and test verification, first configure the dedicated test database described below, then run:
 
 ```powershell
 mvn clean verify
-```
-
-The project is configured as a standard JAR:
-
-```powershell
-mvn package
 ```
 
 If Maven cannot find Java 25, install or select JDK 25 and verify the active JDK with `java --version`.
@@ -139,24 +154,30 @@ If Maven cannot find Java 25, install or select JDK 25 and verify the active JDK
 mvn exec:java
 ```
 
-The PostgreSQL database must be available and the database credentials must be configured before starting the application.
+The PostgreSQL database must be available and configured credentials are required for database-backed menu operations.
 
 ## Tests
 
-JUnit tests cover domain models, services, JDBC repositories, organizer retrieval, and some database transaction behavior.
+JUnit 5 tests cover domain models and service behavior. The JDBC repository test classes exercise real persistence, constraints, transaction rollback, and concurrent acceptance when run against the dedicated local test database.
 
-JDBC repository integration tests use a separate PostgreSQL database named `event_management_test` at `localhost:5434`. A test-only safety guard checks the configured JDBC URL before a test can open a connection and rejects any database other than `event_management_test`. The four JDBC repository test classes create their own fixtures, use generated database IDs, and clean up only those fixtures, respecting foreign-key order.
+The JDBC tests must use `event_management_test` at `localhost:5434`. `TestDatabaseSupport` validates the URL and refuses other database endpoints before test SQL can run. Create this test database and apply `src/main/resources/schema.sql` to it before the first integration run.
 
-Set the test URL in PowerShell before running the JDBC tests:
+Set the test database URL in PowerShell before running JDBC tests:
 
 ```powershell
 $env:DB_URL = 'jdbc:postgresql://localhost:5434/event_management_test'
 mvn '-Dtest=JdbcEventRepositoryTest,JdbcInvitationRepositoryTest,JdbcOrganizerRepositoryTest,JdbcParticipantRepositoryTest' test
 ```
 
-Configure `DB_USERNAME` and `DB_PASSWORD` in the environment as usual; never put the password in the command or source files. Apply `src/main/resources/schema.sql` to the test database before the first run. Do not point integration tests at `event_management` or another database.
+Configure `DB_USERNAME` and `DB_PASSWORD` through environment variables in the same PowerShell session. Never put the password in the command or source files. Do not point integration tests at `event_management` or any database containing user data.
 
-Unit and model tests do not require persistent database records. The existing `ConsoleMenuTest` and `EventManagementApplicationTest` classes do not contain meaningful test cases.
+Run model and service tests without JDBC database access:
+
+```powershell
+mvn '-Dtest=EventTest,InvitationTest,ParticipantTest,EventServiceTest,InvitationServiceTest,OrganizerServiceTest,ParticipantServiceTest,TestDatabaseSupportTest' test
+```
+
+See `docs/TEST_PLAN.md` for test scope and execution evidence.
 
 ## Project Documentation
 
@@ -164,13 +185,16 @@ Unit and model tests do not require persistent database records. The existing `C
 |---|---|
 | `docs/REQUIREMENTS.md` | Assignment-aligned requirements and business rules |
 | `docs/APP_FLOWCHART.md` | Console application workflows |
-| `docs/UML_DOMAIN_MODEL.md` | Actual domain classes and relationships |
+| `docs/UML_DOMAIN_MODEL.md` | Domain and application-layer UML class diagrams |
 | `docs/DATABASE_DESIGN.md` | PostgreSQL tables and constraints |
 | `docs/IMPLEMENTATION.md` | Implementation progress and verification |
 | `docs/PROJECT_OVERVIEW.md` | Project background and scope |
 | `docs/PROJECT_CHECKLIST.md` | Implementation checklist |
 | `docs/TEST_PLAN.md` | Unit, repository, and console test approach |
 | `docs/PROJECT_DOCUMENTATION_CHECKLIST.md` | Documentation review checklist |
+| `docs/PROJECT_SUMMARY.md` | Concise project summary |
+| `docs/PROJECT_COMPLETION_REPORT.md` | Final evidence-based implementation and console report |
+| `docs/FINAL_SUBMISSION_CHECKLIST.md` | Final requirements and readiness checklist |
 
 ## Optional Future Enhancements
 
