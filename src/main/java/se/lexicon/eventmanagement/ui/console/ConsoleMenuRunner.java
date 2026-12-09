@@ -1,20 +1,28 @@
 package se.lexicon.eventmanagement.ui.console;
 
+import se.lexicon.eventmanagement.exception.DuplicateEventException;
 import se.lexicon.eventmanagement.exception.DuplicateInvitationException;
+import se.lexicon.eventmanagement.exception.DuplicateOrganizerException;
+import se.lexicon.eventmanagement.exception.DuplicateParticipantException;
 import se.lexicon.eventmanagement.exception.EventCapacityExceededException;
 import se.lexicon.eventmanagement.model.*;
 import se.lexicon.eventmanagement.service.EventService;
 import se.lexicon.eventmanagement.service.InvitationService;
 import se.lexicon.eventmanagement.service.OrganizerService;
 import se.lexicon.eventmanagement.service.ParticipantService;
+import se.lexicon.eventmanagement.validation.EmailAddressValidator;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
+import java.util.Locale;
 import java.util.List;
 import java.util.Optional;
 
 public class ConsoleMenuRunner {
-    private ConsoleMenu menu = new ConsoleMenu();
+    private static final System.Logger LOGGER =
+            System.getLogger(ConsoleMenuRunner.class.getName());
+
+    private final ConsoleMenu menu;
     private final EventService eventService;
     private final ParticipantService participantService;
     private final InvitationService invitationService;
@@ -92,13 +100,22 @@ public class ConsoleMenuRunner {
                         running = false;
                     }
 
-                    default -> IO.println("Invalid choice.");
+                    default -> IO.println(
+                            "Invalid menu choice. Please select an option from 0 to 12."
+                    );
                 }
 
             } catch (IllegalArgumentException | IllegalStateException e) {
-                IO.println("Operation failed: " + e.getMessage());
+                reportFailure("Operation failed: ", e);
                 IO.println("Please try again.");
             }
+        }
+    }
+
+    private void reportFailure(String message, RuntimeException exception) {
+        IO.println(message + exception.getMessage());
+        if (exception.getCause() != null) {
+            LOGGER.log(System.Logger.Level.ERROR, message, exception);
         }
     }
 
@@ -109,8 +126,16 @@ public class ConsoleMenuRunner {
         IO.println("========== Register Organizer ==========");
 
         try {
-            String name = menu.readInput("Enter organizer name:");
-            String email = menu.readInput("Enter organizer email:");
+            String name = readRequiredInput(
+                    "Enter organizer name:",
+                    "Organizer name",
+                    150
+            );
+            String email = readValidEmail(
+                    "Enter organizer email:",
+                    "Organizer email"
+            );
+            organizerService.ensureEmailIsAvailable(email);
 
             Organizer organizer = organizerService.registerOrganizer(
                     new Organizer(name, email)
@@ -120,8 +145,10 @@ public class ConsoleMenuRunner {
             IO.println("Organizer ID: " + organizer.getId());
             IO.println("Name: " + organizer.getName());
             IO.println("Email: " + organizer.getEmail());
+        } catch (DuplicateOrganizerException e) {
+            reportFailure("Organizer registration failed: ", e);
         } catch (IllegalArgumentException | IllegalStateException e) {
-            IO.println("Organizer registration failed: " + e.getMessage());
+            reportFailure("Organizer registration failed: ", e);
         }
     }
 
@@ -137,25 +164,33 @@ public class ConsoleMenuRunner {
         IO.println("1. Individual Participant");
         IO.println("2. Organization Participant");
 
-        String type = menu.readInput("Select participant type:");
-
         try {
+            String type = menu.readInput("Select participant type:")
+                    .strip()
+                    .toUpperCase(Locale.ROOT);
 
             Participant participant;
 
-            if ("1".equals(type)) {
+            if ("1".equals(type) || "INDIVIDUAL".equals(type)) {
 
-                String firstName =
-                        menu.readInput("Enter first name:");
-
-                String lastName =
-                        menu.readInput("Enter last name:");
-
-                String email =
-                        menu.readInput("Enter email:");
-
-                String phoneNumber =
-                        menu.readInput("Enter phone number:");
+                String firstName = readRequiredInput(
+                        "Enter first name:",
+                        "First name",
+                        100
+                );
+                String lastName = readRequiredInput(
+                        "Enter last name:",
+                        "Last name",
+                        100
+                );
+                String email = readValidEmail("Enter email:", "Email");
+                participantService.ensureEmailIsAvailable(email);
+                String phoneNumber = readRequiredInput(
+                        "Enter phone number (10 digits, excluding default country code +46):",
+                        "Phone number",
+                        40
+                );
+                participantService.ensurePhoneNumberIsAvailable(phoneNumber);
 
                 participant = new IndividualParticipant(
                         email,
@@ -164,19 +199,26 @@ public class ConsoleMenuRunner {
                         lastName
                 );
 
-            } else if ("2".equals(type)) {
+            } else if ("2".equals(type) || "ORGANIZATION".equals(type)) {
 
-                String organizationName =
-                        menu.readInput("Enter organization name:");
-
-                String contactPerson =
-                        menu.readInput("Enter contact person:");
-
-                String email =
-                        menu.readInput("Enter email:");
-
-                String phoneNumber =
-                        menu.readInput("Enter phone number:");
+                String organizationName = readRequiredInput(
+                        "Enter organization name:",
+                        "Organization name",
+                        150
+                );
+                String contactPerson = readRequiredInput(
+                        "Enter contact person:",
+                        "Contact person",
+                        150
+                );
+                String email = readValidEmail("Enter email:", "Email");
+                participantService.ensureEmailIsAvailable(email);
+                String phoneNumber = readRequiredInput(
+                        "Enter phone number (10 digits, excluding default country code +46):",
+                        "Phone number",
+                        40
+                );
+                participantService.ensurePhoneNumberIsAvailable(phoneNumber);
 
                 participant = new OrganizationParticipant(
                         email,
@@ -187,7 +229,9 @@ public class ConsoleMenuRunner {
 
             } else {
 
-                IO.println("Invalid participant type.");
+                IO.println(
+                        "Invalid participant type. Enter 1 or INDIVIDUAL, or 2 or ORGANIZATION."
+                );
                 return;
             }
 
@@ -200,9 +244,11 @@ public class ConsoleMenuRunner {
             IO.println("Name: " + savedParticipant.getParticipantName());
             IO.println("Email: " + savedParticipant.getEmail());
 
+        } catch (DuplicateParticipantException e) {
+            reportFailure("Participant registration failed: ", e);
         } catch (IllegalArgumentException | IllegalStateException e) {
 
-            IO.println("Participant registration failed: " + e.getMessage());
+            reportFailure("Participant registration failed: ", e);
         }
     }
 
@@ -211,26 +257,39 @@ public class ConsoleMenuRunner {
         IO.println("\n=== Create New Event ===");
 
         try {
-            String title = menu.readInput("Enter event title: ");
-
-            String description = menu.readInput("Enter event description: ");
-
-            IO.println("Enter start date and time (format: yyyy-MM-ddTHH:mm):");
-            LocalDateTime startDateTime =
-                    LocalDateTime.parse(menu.readInput("Start date and time: "));
-
-            IO.println("Enter end date and time (format: yyyy-MM-ddTHH:mm):");
-            LocalDateTime endDateTime =
-                    LocalDateTime.parse(menu.readInput("End date and time: "));
-
-            String location = menu.readInput("Enter event location: ");
-
-            int capacity = Integer.parseInt(
-                    menu.readInput("Enter event capacity: ")
+            String title = readRequiredInput(
+                    "Enter event title: ",
+                    "Event title",
+                    150
             );
 
-            long organizerId = Long.parseLong(
-                    menu.readInput("Enter organizer ID: ")
+            String description = readRequiredInput(
+                    "Enter event description: ",
+                    "Event description"
+            );
+
+            IO.println("Enter start date and time (format: yyyy-MM-ddTHH:mm):");
+            LocalDateTime startDateTime = readFutureEventStartDateTime(
+                    "Start date and time: ",
+                    "Event start date and time"
+            );
+
+            IO.println("Enter end date and time (format: yyyy-MM-ddTHH:mm):");
+            LocalDateTime endDateTime = readEventEndDateTime(startDateTime);
+
+            String location = readRequiredInput(
+                    "Enter event location: ",
+                    "Event location",
+                    200
+            );
+
+            int capacity = readPositiveCapacity(
+                    "Enter event capacity: "
+            );
+
+            long organizerId = readPositiveId(
+                    "Enter organizer ID: ",
+                    "Organizer ID"
             );
 
             Optional<Organizer> organizerOptional =
@@ -261,11 +320,10 @@ public class ConsoleMenuRunner {
             IO.println("Location: " + createdEvent.getLocation());
             IO.println("Organizer: " + createdEvent.getOrganizer().getName());
 
-        } catch (NumberFormatException | DateTimeParseException e) {
-            IO.println("Invalid input. Please enter a valid number or date/time.");
-
+        } catch (DuplicateEventException e) {
+            reportFailure("Unable to create event: ", e);
         } catch (IllegalArgumentException | IllegalStateException e) {
-            IO.println("Unable to create event: " + e.getMessage());
+            reportFailure("Unable to create event: ", e);
         }
     }
 
@@ -274,8 +332,9 @@ public class ConsoleMenuRunner {
         IO.println("\n=== Update Event ===");
 
         try {
-            long eventId = Long.parseLong(
-                    menu.readInput("Enter event ID: ")
+            long eventId = readPositiveId(
+                    "Enter event ID: ",
+                    "Event ID"
             );
 
             Optional<Event> eventOptional = eventService.getEventById(eventId);
@@ -298,26 +357,40 @@ public class ConsoleMenuRunner {
 
             IO.println("\nEnter Updated Event Details:");
 
-            String title = menu.readInput("Enter new event title: ");
+            String title = readRequiredInput(
+                    "Enter new event title: ",
+                    "Event title",
+                    150
+            );
 
-            String description = menu.readInput("Enter new event description: ");
+            String description = readRequiredInput(
+                    "Enter new event description: ",
+                    "Event description"
+            );
 
             IO.println("Enter start date and time (format: yyyy-MM-ddTHH:mm):");
             LocalDateTime startDateTime =
-                    LocalDateTime.parse(menu.readInput("Start date and time: "));
+                    readEventStartDateTimeForUpdate(existingEvent);
 
             IO.println("Enter end date and time (format: yyyy-MM-ddTHH:mm):");
-            LocalDateTime endDateTime =
-                    LocalDateTime.parse(menu.readInput("End date and time: "));
-
-            String location = menu.readInput("Enter new event location: ");
-
-            int capacity = Integer.parseInt(
-                    menu.readInput("Enter new event capacity: ")
+            LocalDateTime endDateTime = readEventEndDateTimeForUpdate(
+                    startDateTime,
+                    existingEvent
             );
 
-            long organizerId = Long.parseLong(
-                    menu.readInput("Enter new organizer ID: ")
+            String location = readRequiredInput(
+                    "Enter new event location: ",
+                    "Event location",
+                    200
+            );
+
+            int capacity = readPositiveCapacity(
+                    "Enter new event capacity: "
+            );
+
+            long organizerId = readPositiveId(
+                    "Enter new organizer ID: ",
+                    "Organizer ID"
             );
 
             Optional<Organizer> organizerOptional =
@@ -352,12 +425,141 @@ public class ConsoleMenuRunner {
             IO.println("Capacity: " + savedEvent.getCapacity());
             IO.println("Organizer: " + savedEvent.getOrganizer().getName());
 
-        } catch (NumberFormatException | DateTimeParseException e) {
-            IO.println("Invalid input. Please enter a valid number or date/time.");
-
+        } catch (EventCapacityExceededException e) {
+            reportFailure("Unable to update event: ", e);
         } catch (IllegalArgumentException | IllegalStateException e) {
-            IO.println("Unable to update event: " + e.getMessage());
+            reportFailure("Unable to update event: ", e);
         }
+    }
+
+    private String readRequiredInput(String prompt, String fieldName) {
+        return readRequiredInput(prompt, fieldName, Integer.MAX_VALUE);
+    }
+
+    private String readRequiredInput(
+            String prompt,
+            String fieldName,
+            int maximumLength
+    ) {
+        String value = menu.readInput(prompt);
+        String normalizedValue = value.strip();
+        if (normalizedValue.isBlank()) {
+            throw new IllegalArgumentException(fieldName + " is required.");
+        }
+        if (normalizedValue.length() > maximumLength) {
+            throw new IllegalArgumentException(
+                    fieldName + " cannot exceed " + maximumLength + " characters."
+            );
+        }
+        return normalizedValue;
+    }
+
+    private String readValidEmail(String prompt, String fieldName) {
+        String email = readRequiredInput(prompt, fieldName, 254);
+        return EmailAddressValidator.normalize(email, fieldName);
+    }
+
+    private LocalDateTime readEventDateTime(String prompt, String fieldName) {
+        String value = menu.readInput(prompt);
+        try {
+            return LocalDateTime.parse(value);
+        } catch (DateTimeParseException e) {
+            throw new IllegalArgumentException(
+                    fieldName + " must use the format yyyy-MM-ddTHH:mm."
+            );
+        }
+    }
+
+    private LocalDateTime readFutureEventStartDateTime(
+            String prompt,
+            String fieldName
+    ) {
+        LocalDateTime startDateTime = readEventDateTime(prompt, fieldName);
+        if (!startDateTime.isAfter(LocalDateTime.now())) {
+            throw new IllegalArgumentException(
+                    "Event start date and time must be in the future."
+            );
+        }
+        return startDateTime;
+    }
+
+    private LocalDateTime readEventEndDateTime(LocalDateTime startDateTime) {
+        LocalDateTime endDateTime = readEventDateTime(
+                "End date and time: ",
+                "Event end date and time"
+        );
+        if (!endDateTime.isAfter(startDateTime)) {
+            throw new IllegalArgumentException(
+                    "Event end date and time must be after the start date and time."
+            );
+        }
+        return endDateTime;
+    }
+
+    private LocalDateTime readEventStartDateTimeForUpdate(Event existingEvent) {
+        LocalDateTime startDateTime = readEventDateTime(
+                "Start date and time: ",
+                "Event start date and time"
+        );
+        if (!startDateTime.isAfter(LocalDateTime.now())
+                && !startDateTime.equals(existingEvent.getStartDateTime())) {
+            throw new IllegalArgumentException(
+                    "A changed event schedule must start in the future."
+            );
+        }
+        return startDateTime;
+    }
+
+    private LocalDateTime readEventEndDateTimeForUpdate(
+            LocalDateTime startDateTime,
+            Event existingEvent
+    ) {
+        LocalDateTime endDateTime = readEventEndDateTime(startDateTime);
+        boolean scheduleChanged =
+                !startDateTime.equals(existingEvent.getStartDateTime())
+                        || !endDateTime.equals(existingEvent.getEndDateTime());
+        if (scheduleChanged && !startDateTime.isAfter(LocalDateTime.now())) {
+            throw new IllegalArgumentException(
+                    "A changed event schedule must start in the future."
+            );
+        }
+        return endDateTime;
+    }
+
+    private int readPositiveCapacity(String prompt) {
+        String value = menu.readInput(prompt);
+        int capacity;
+        try {
+            capacity = Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                    "Event capacity must be a whole number."
+            );
+        }
+        if (capacity <= 0) {
+            throw new IllegalArgumentException(
+                    "Event capacity must be greater than zero."
+            );
+        }
+        return capacity;
+    }
+
+    private long readPositiveId(String prompt, String fieldName) {
+        String value = menu.readInput(prompt);
+        long id;
+        try {
+            id = Long.parseLong(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException(
+                    fieldName + " must be a whole number greater than zero."
+            );
+        }
+        if (id <= 0) {
+            throw new IllegalArgumentException(
+                    fieldName + " must be greater than zero."
+            );
+        }
+        return id;
     }
 
     private void deleteEvent() {
@@ -365,8 +567,9 @@ public class ConsoleMenuRunner {
         IO.println("\n=== Delete Event ===");
 
         try {
-            long eventId = Long.parseLong(
-                    menu.readInput("Enter event ID: ")
+            long eventId = readPositiveId(
+                    "Enter event ID: ",
+                    "Event ID"
             );
 
             Optional<Event> eventOptional = eventService.getEventById(eventId);
@@ -388,11 +591,9 @@ public class ConsoleMenuRunner {
 
             IO.println("\nWarning: Deleting this event will also delete all its invitations.");
 
-            String confirmation = menu.readInput(
+            if (!readYesNo(
                     "Are you sure you want to delete this event? (Y/N): "
-            );
-
-            if (!confirmation.equalsIgnoreCase("Y")) {
+            )) {
                 IO.println("Event deletion cancelled.");
                 return;
             }
@@ -405,11 +606,21 @@ public class ConsoleMenuRunner {
                 IO.println("Event could not be deleted. It may no longer exist.");
             }
 
-        } catch (NumberFormatException e) {
-            IO.println("Invalid input. Please enter a valid event ID.");
-
         } catch (IllegalArgumentException | IllegalStateException e) {
-            IO.println("Unable to delete event: " + e.getMessage());
+            reportFailure("Unable to delete event: ", e);
+        }
+    }
+
+    private boolean readYesNo(String prompt) {
+        while (true) {
+            String answer = menu.readInput(prompt);
+            if (answer.equalsIgnoreCase("Y")) {
+                return true;
+            }
+            if (answer.equalsIgnoreCase("N")) {
+                return false;
+            }
+            IO.println("Invalid confirmation. Please enter Y or N.");
         }
     }
 
@@ -444,7 +655,7 @@ public class ConsoleMenuRunner {
             IO.println("-------------------------------------");
 
         } catch (IllegalArgumentException | IllegalStateException e) {
-            IO.println("Unable to display upcoming events: " + e.getMessage());
+            reportFailure("Unable to display upcoming events: ", e);
         }
     }
 
@@ -460,10 +671,7 @@ public class ConsoleMenuRunner {
         try {
 
             // Step 1: Get the event ID
-            String eventIdInput =
-                    menu.readInput("Enter Event ID:");
-
-            long eventId = Long.parseLong(eventIdInput);
+            long eventId = readPositiveId("Enter Event ID:", "Event ID");
 
             // Step 2: Find the event
             Optional<Event> eventOptional =
@@ -477,10 +685,10 @@ public class ConsoleMenuRunner {
             Event event = eventOptional.get();
 
             // Step 3: Get the participant ID
-            String participantIdInput =
-                    menu.readInput("Enter Participant ID:");
-
-            long participantId = Long.parseLong(participantIdInput);
+            long participantId = readPositiveId(
+                    "Enter Participant ID:",
+                    "Participant ID"
+            );
 
             // Step 4: Find the participant
             Optional<Participant> participantOptional =
@@ -505,17 +713,13 @@ public class ConsoleMenuRunner {
             IO.println("Participant: " + participant.getParticipantName());
             IO.println("Status: " + invitation.getStatus());
 
-        } catch (NumberFormatException e) {
-
-            IO.println("Please enter a valid numeric ID.");
-
         } catch (DuplicateInvitationException e) {
 
-            IO.println("Invitation creation failed: " + e.getMessage());
+            reportFailure("Invitation creation failed: ", e);
 
         } catch (IllegalArgumentException | IllegalStateException e) {
 
-            IO.println("Invitation creation failed: " + e.getMessage());
+            reportFailure("Invitation creation failed: ", e);
         }
     }
 
@@ -528,10 +732,10 @@ public class ConsoleMenuRunner {
         try {
 
             // Step 1: Get the invitation ID
-            String invitationIdInput =
-                    menu.readInput("Enter Invitation ID:");
-
-            long invitationId = Long.parseLong(invitationIdInput);
+            long invitationId = readPositiveId(
+                    "Enter Invitation ID:",
+                    "Invitation ID"
+            );
 
             // Step 2: Find the invitation
             Optional<Invitation> invitationOptional =
@@ -557,22 +761,9 @@ public class ConsoleMenuRunner {
             InvitationStatus previousStatus = invitation.getStatus();
 
             // Step 4: Ask for the new status
-            String statusInput = menu.readInput(
+            InvitationStatus newStatus = readInvitationStatus(
                     "Enter new status (PENDING, ACCEPTED, DECLINED):"
             );
-
-            InvitationStatus newStatus;
-
-            try {
-                newStatus = InvitationStatus.valueOf(
-                        statusInput.trim().toUpperCase(java.util.Locale.ROOT)
-                );
-            } catch (IllegalArgumentException e) {
-                IO.println(
-                        "Invalid status. Please enter PENDING, ACCEPTED or DECLINED."
-                );
-                return;
-            }
 
             // Step 5: Update through the service layer
             Invitation updatedInvitation =
@@ -588,17 +779,13 @@ public class ConsoleMenuRunner {
             IO.println("Previous Status: " + previousStatus);
             IO.println("Updated Status: " + updatedInvitation.getStatus());
 
-        } catch (NumberFormatException e) {
-
-            IO.println("Please enter a valid numeric invitation ID.");
-
         } catch (EventCapacityExceededException e) {
 
-            IO.println("Status update failed: " + e.getMessage());
+            reportFailure("Status update failed: ", e);
 
         } catch (IllegalArgumentException | IllegalStateException e) {
 
-            IO.println("Invitation status update failed: " + e.getMessage());
+            reportFailure("Invitation status update failed: ", e);
         }
     }
 
@@ -615,10 +802,7 @@ public class ConsoleMenuRunner {
         try {
 
             // Step 1: Get the event ID
-            String eventIdInput =
-                    menu.readInput("Enter Event ID:");
-
-            long eventId = Long.parseLong(eventIdInput);
+            long eventId = readPositiveId("Enter Event ID:", "Event ID");
 
             // Step 2: Find the event
             Optional<Event> eventOptional =
@@ -685,13 +869,9 @@ public class ConsoleMenuRunner {
             IO.println("-------------------------------------------");
             IO.println("Total invitations: " + invitations.size());
 
-        } catch (NumberFormatException e) {
-
-            IO.println("Please enter a valid numeric event ID.");
-
         } catch (IllegalArgumentException | IllegalStateException e) {
 
-            IO.println("Unable to display event participants: " + e.getMessage());
+            reportFailure("Unable to display event participants: ", e);
         }
     }
 
@@ -725,6 +905,19 @@ public class ConsoleMenuRunner {
         }
     }
 
+    private InvitationStatus readInvitationStatus(String prompt) {
+        String value = menu.readInput(prompt);
+        try {
+            return InvitationStatus.valueOf(
+                    value.toUpperCase(java.util.Locale.ROOT)
+            );
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                    "Invalid status. Please enter PENDING, ACCEPTED or DECLINED."
+            );
+        }
+    }
+
 
     // --------------------------------------------------
     // PARTICIPANT EVENT LISTING
@@ -738,10 +931,10 @@ public class ConsoleMenuRunner {
         try {
 
             // Step 1: Get the participant ID
-            String participantIdInput =
-                    menu.readInput("Enter Participant ID:");
-
-            long participantId = Long.parseLong(participantIdInput);
+            long participantId = readPositiveId(
+                    "Enter Participant ID:",
+                    "Participant ID"
+            );
 
             // Step 2: Find the participant
             Optional<Participant> participantOptional =
@@ -792,13 +985,9 @@ public class ConsoleMenuRunner {
             IO.println("-------------------------------------------");
             IO.println("Total invitations: " + invitations.size());
 
-        } catch (NumberFormatException e) {
-
-            IO.println("Please enter a valid numeric participant ID.");
-
         } catch (IllegalArgumentException | IllegalStateException e) {
 
-            IO.println("Unable to display participant events: " + e.getMessage());
+            reportFailure("Unable to display participant events: ", e);
         }
     }
 
@@ -815,10 +1004,7 @@ public class ConsoleMenuRunner {
         try {
 
             // Step 1: Get the event ID
-            String eventIdInput =
-                    menu.readInput("Enter Event ID:");
-
-            long eventId = Long.parseLong(eventIdInput);
+            long eventId = readPositiveId("Enter Event ID:", "Event ID");
 
             // Step 2: Find the event
             Optional<Event> eventOptional =
@@ -870,13 +1056,9 @@ public class ConsoleMenuRunner {
             IO.println("Total accepted participants: "
                     + acceptedInvitations.size());
 
-        } catch (NumberFormatException e) {
-
-            IO.println("Please enter a valid numeric event ID.");
-
         } catch (IllegalArgumentException | IllegalStateException e) {
 
-            IO.println("Unable to display attendance list: " + e.getMessage());
+            reportFailure("Unable to display attendance list: ", e);
         }
     }
 
@@ -920,7 +1102,7 @@ public class ConsoleMenuRunner {
             IO.println("Total participants: " + participants.size());
 
         } catch (IllegalArgumentException | IllegalStateException e) {
-            IO.println("Unable to display participants: " + e.getMessage());
+            reportFailure("Unable to display participants: ", e);
         }
     }
 

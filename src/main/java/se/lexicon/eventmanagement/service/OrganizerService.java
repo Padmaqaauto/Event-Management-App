@@ -1,7 +1,9 @@
 package se.lexicon.eventmanagement.service;
 
+import se.lexicon.eventmanagement.exception.DuplicateOrganizerException;
 import se.lexicon.eventmanagement.model.Organizer;
 import se.lexicon.eventmanagement.repository.OrganizerRepository;
+import se.lexicon.eventmanagement.validation.EmailAddressValidator;
 
 import java.util.List;
 import java.util.Optional;
@@ -29,7 +31,32 @@ public class OrganizerService {
             );
         }
 
+        validateName(organizer.getName());
+        ensureEmailIsAvailable(organizer.getEmail());
         return organizerRepository.save(organizer);
+    }
+
+    private void validateName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Organizer name is required.");
+        }
+        if (name.strip().length() > 150) {
+            throw new IllegalArgumentException(
+                    "Organizer name cannot exceed 150 characters."
+            );
+        }
+    }
+
+    public void ensureEmailIsAvailable(String email) {
+        String normalizedEmail = EmailAddressValidator.normalize(
+                email,
+                "Organizer email"
+        );
+        if (organizerRepository.existsByEmail(normalizedEmail)) {
+            throw new DuplicateOrganizerException(
+                    "Organizer email already exists.", null
+            );
+        }
     }
 
     // Retrieve an organizer by ID

@@ -9,6 +9,59 @@ import static org.junit.jupiter.api.Assertions.*;
 public class EventTest {
 
     @Test
+    void shouldRejectBlankDescriptionForNewEvent() {
+        Organizer organizer = new Organizer(
+                1L,
+                "Mather",
+                "Mathew.williams@gmail.com",
+                LocalDateTime.now(),
+                LocalDateTime.now()
+        );
+        LocalDateTime start = LocalDateTime.now().plusDays(1);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new Event(
+                        "Java Workshop",
+                        "   ",
+                        start,
+                        start.plusHours(2),
+                        "Malmö",
+                        25,
+                        organizer
+                )
+        );
+    }
+
+    @Test
+    void shouldAllowHistoricalDatesWhenLoadingPersistedEvent() {
+        Organizer organizer = new Organizer(
+                1L,
+                "Mather",
+                "Mathew.williams@gmail.com",
+                LocalDateTime.now(),
+                LocalDateTime.now()
+        );
+        LocalDateTime start = LocalDateTime.now().minusDays(2);
+        LocalDateTime timestamp = LocalDateTime.now();
+
+        Event event = new Event(
+                1L,
+                "Historical Workshop",
+                "Historical event",
+                start,
+                start.plusHours(2),
+                "Malmö",
+                25,
+                organizer,
+                timestamp,
+                timestamp
+        );
+
+        assertEquals(start, event.getStartDateTime());
+    }
+
+    @Test
     void shouldCreateEventWhenValidDetailsAreProvided() {
 
         // Arrange

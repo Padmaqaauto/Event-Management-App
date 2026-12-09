@@ -23,6 +23,12 @@ public class Event {
             throw new IllegalArgumentException("Event title cannot be empty.");
         }
 
+        if (description == null || description.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Event description cannot be empty."
+            );
+        }
+
         // Validate start date and time
         if (startDateTime == null) {
             throw new IllegalArgumentException("Event start date and time cannot be null.");

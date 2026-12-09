@@ -28,8 +28,10 @@ public class OrganizationParticipant extends Participant {
             );
         }
 
-        this.organizationName = organizationName.trim();
-        this.contactPerson = contactPerson.trim();
+        this.organizationName =
+                normalizeRequiredText(organizationName, "Organization name");
+        this.contactPerson =
+                normalizeRequiredText(contactPerson, "Contact person");
     }
 
     /**
@@ -56,8 +58,20 @@ public class OrganizationParticipant extends Participant {
             );
         }
 
-        this.organizationName = organizationName.trim();
-        this.contactPerson = contactPerson.trim();
+        this.organizationName =
+                normalizeRequiredText(organizationName, "Organization name");
+        this.contactPerson =
+                normalizeRequiredText(contactPerson, "Contact person");
+    }
+
+    private String normalizeRequiredText(String value, String fieldName) {
+        String normalizedValue = value.strip();
+        if (normalizedValue.length() > 150) {
+            throw new IllegalArgumentException(
+                    fieldName + " cannot exceed 150 characters."
+            );
+        }
+        return normalizedValue;
     }
 
     public String getOrganizationName() {

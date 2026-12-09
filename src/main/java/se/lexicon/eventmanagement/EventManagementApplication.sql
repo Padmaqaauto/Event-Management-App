@@ -198,7 +198,7 @@ ORDER BY capacity DESC;
 -- VALUES (
 --     'INDIVIDUAL',
 --     'sam.taylor@example.com',
---     '+46701234567',
+--     '+460701234567',
 --     'Sam',
 --     'Taylor',
 --     NULL,
@@ -219,7 +219,7 @@ ORDER BY capacity DESC;
 -- VALUES (
 --     'ORGANIZATION',
 --     'contact@northwind.example',
---     '+46707654321',
+--     '+460707654321',
 --     NULL,
 --     NULL,
 --     'Northwind Community Group',
@@ -259,7 +259,7 @@ ORDER BY id;
 -- UPDATE: Update an individual participant.
 -- UPDATE public.participants
 -- SET email = 'sam.updated@example.com',
---     phone_number = '+46709998877',
+--     phone_number = '+460709998877',
 --     first_name = 'Samuel',
 --     last_name = 'Taylor'
 -- WHERE id = 1
@@ -268,7 +268,7 @@ ORDER BY id;
 -- UPDATE: Update an organization participant.
 -- UPDATE public.participants
 -- SET email = 'new.contact@northwind.example',
---     phone_number = '+46701112233',
+--     phone_number = '+460701112233',
 --     organization_name = 'Northwind Community Association',
 --     contact_person = 'Jordan Lee'
 -- WHERE id = 2

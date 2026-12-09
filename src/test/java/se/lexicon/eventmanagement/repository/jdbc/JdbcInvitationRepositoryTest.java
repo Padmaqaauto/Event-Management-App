@@ -5,6 +5,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import se.lexicon.eventmanagement.exception.DuplicateInvitationException;
 import se.lexicon.eventmanagement.database.DatabaseConnection;
 import se.lexicon.eventmanagement.model.Event;
 import se.lexicon.eventmanagement.model.IndividualParticipant;
@@ -110,7 +111,7 @@ class JdbcInvitationRepositoryTest {
 
         // Act and Assert
         assertThrows(
-                IllegalStateException.class,
+                DuplicateInvitationException.class,
                 () -> invitationRepository.save(invitation)
         );
     }

@@ -4,6 +4,7 @@ package se.lexicon.eventmanagement.service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import se.lexicon.eventmanagement.exception.DuplicateOrganizerException;
 import se.lexicon.eventmanagement.model.Organizer;
 import se.lexicon.eventmanagement.repository.OrganizerRepository;
 
@@ -58,6 +59,38 @@ class OrganizerServiceTest {
                 IllegalArgumentException.class,
                 () -> organizerService.registerOrganizer(null)
         );
+    }
+
+    @Test
+    void registerOrganizerShouldRejectMissingNameBeforeSaving() {
+        Organizer organizer = new Organizer();
+        organizer.setEmail("valid@example.com");
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> organizerService.registerOrganizer(organizer)
+        );
+        assertTrue(fakeOrganizerRepository.findAll().isEmpty());
+    }
+
+    @Test
+    void registerOrganizerShouldRejectExistingEmailWithoutSaving() {
+        Organizer existing = createOrganizer(
+                1L, "Existing Organizer", "existing@example.com"
+        );
+        fakeOrganizerRepository.organizers.add(existing);
+        Organizer duplicate = new Organizer(
+                "Another Organizer",
+                "  EXISTING@EXAMPLE.COM  "
+        );
+
+        DuplicateOrganizerException exception = assertThrows(
+                DuplicateOrganizerException.class,
+                () -> organizerService.registerOrganizer(duplicate)
+        );
+
+        assertEquals("Organizer email already exists.", exception.getMessage());
+        assertEquals(1, fakeOrganizerRepository.findAll().size());
     }
 
     // --------------------------------------------------
@@ -197,6 +230,14 @@ class OrganizerServiceTest {
             return organizers.stream()
                     .filter(organizer -> organizer.getId() == id)
                     .findFirst();
+        }
+
+        @Override
+        public boolean existsByEmail(String email) {
+            return organizers.stream()
+                    .anyMatch(organizer ->
+                            organizer.getEmail().equalsIgnoreCase(email.strip())
+                    );
         }
 
         @Override

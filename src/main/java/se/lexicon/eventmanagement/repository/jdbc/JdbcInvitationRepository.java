@@ -2,6 +2,7 @@
 package se.lexicon.eventmanagement.repository.jdbc;
 
 import se.lexicon.eventmanagement.database.DatabaseConnection;
+import se.lexicon.eventmanagement.exception.DuplicateInvitationException;
 import se.lexicon.eventmanagement.exception.EventCapacityExceededException;
 import se.lexicon.eventmanagement.model.Event;
 import se.lexicon.eventmanagement.model.Invitation;
@@ -103,6 +104,12 @@ public class JdbcInvitationRepository implements InvitationRepository {
             );
 
         } catch (SQLException e) {
+            if ("23505".equals(e.getSQLState())) {
+                throw new DuplicateInvitationException(
+                        "This participant has already been invited to this event.",
+                        e
+                );
+            }
             throw new IllegalStateException(
                     "Error while saving invitation.", e
             );

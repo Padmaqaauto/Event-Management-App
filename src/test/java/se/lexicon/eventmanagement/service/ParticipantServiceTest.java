@@ -4,10 +4,12 @@ package se.lexicon.eventmanagement.service;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import se.lexicon.eventmanagement.exception.DuplicateParticipantException;
 import se.lexicon.eventmanagement.model.IndividualParticipant;
 import se.lexicon.eventmanagement.model.OrganizationParticipant;
 import se.lexicon.eventmanagement.model.Participant;
 import se.lexicon.eventmanagement.repository.ParticipantRepository;
+import se.lexicon.eventmanagement.validation.PhoneNumberNormalizer;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -62,6 +64,60 @@ class ParticipantServiceTest {
 
         assertSame(participant, result);
         assertEquals(1, participantRepository.findAll().size());
+    }
+
+    @Test
+    void registerParticipantShouldRejectExistingEmailWithoutSaving() {
+        Participant existing = createIndividualParticipant();
+        participantRepository.save(existing);
+        Participant duplicate = new IndividualParticipant(
+                "  " + existing.getEmail().toUpperCase() + "  ",
+                "+46 070 000 00 00",
+                "Another",
+                "Person"
+        );
+
+        DuplicateParticipantException exception = assertThrows(
+                DuplicateParticipantException.class,
+                () -> participantService.registerParticipant(duplicate)
+        );
+
+        assertEquals("Participant email already exists.", exception.getMessage());
+        assertEquals(1, participantRepository.findAll().size());
+    }
+
+    @Test
+    void registerParticipantShouldRejectExistingPhoneWithoutSaving() {
+        Participant existing = createIndividualParticipant();
+        participantRepository.save(existing);
+        Participant duplicate = new IndividualParticipant(
+                "another@example.com",
+                "+46 (070) 123-45-67",
+                "Another",
+                "Person"
+        );
+
+        DuplicateParticipantException exception = assertThrows(
+                DuplicateParticipantException.class,
+                () -> participantService.registerParticipant(duplicate)
+        );
+
+        assertEquals(
+                "Participant phone number already exists.",
+                exception.getMessage()
+        );
+        assertEquals(1, participantRepository.findAll().size());
+    }
+
+    @Test
+    void ensurePhoneNumberIsAvailableRejectsInvalidDigitCount() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> participantService.ensurePhoneNumberIsAvailable(
+                        "070123456"
+                )
+        );
+        assertTrue(participantRepository.findAll().isEmpty());
     }
 
     @Test
@@ -143,6 +199,17 @@ class ParticipantServiceTest {
     }
 
     @Test
+    void updateParticipantShouldRejectUnpersistedParticipant() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> participantService.updateParticipant(
+                        createIndividualParticipant()
+                )
+        );
+        assertTrue(participantRepository.findAll().isEmpty());
+    }
+
+    @Test
     void updateParticipantShouldUpdateIndividual() {
         IndividualParticipant participant =
                 createIndividualParticipant(1L);
@@ -152,7 +219,7 @@ class ParticipantServiceTest {
         IndividualParticipant updated = new IndividualParticipant(
                 1L,
                 "john.updated@example.com",
-                "+46701234567",
+                "+46 070 123 45 67",
                 "Updated",
                 "Person"
         );
@@ -168,6 +235,28 @@ class ParticipantServiceTest {
     }
 
     @Test
+    void updateParticipantShouldRejectInvalidPhoneNumber() {
+        participantRepository.save(createIndividualParticipant(1L));
+        IndividualParticipant invalidUpdate = new IndividualParticipant(
+                1L,
+                "john1@example.com",
+                "070123456",
+                "Updated",
+                "Person"
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> participantService.updateParticipant(invalidUpdate)
+        );
+        assertEquals(
+                "+46 070 123 45 67",
+                participantRepository.findById(1L).orElseThrow()
+                        .getPhoneNumber()
+        );
+    }
+
+    @Test
     void updateParticipantShouldUpdateOrganization() {
         OrganizationParticipant participant =
                 createOrganizationParticipant(2L);
@@ -177,7 +266,7 @@ class ParticipantServiceTest {
         OrganizationParticipant updated = new OrganizationParticipant(
                 2L,
                 "company.updated@example.com",
-                "+46701234567",
+                "+46 070 123 45 67",
                 "Updated Company",
                 "Updated Contact"
         );
@@ -235,7 +324,7 @@ class ParticipantServiceTest {
     private IndividualParticipant createIndividualParticipant() {
         return new IndividualParticipant(
                 "john@example.com",
-                "+46701234567",
+                "+46 070 123 45 67",
                 "John",
                 "Doe"
         );
@@ -245,7 +334,7 @@ class ParticipantServiceTest {
         return new IndividualParticipant(
                 id,
                 "john" + id + "@example.com",
-                "+46701234567",
+                "+46 070 123 45 67",
                 "John",
                 "Doe"
         );
@@ -254,7 +343,7 @@ class ParticipantServiceTest {
     private OrganizationParticipant createOrganizationParticipant() {
         return new OrganizationParticipant(
                 "company@example.com",
-                "+46701234567",
+                "+46 070 123 45 67",
                 "ABC Company",
                 "Jane Smith"
         );
@@ -264,7 +353,7 @@ class ParticipantServiceTest {
         return new OrganizationParticipant(
                 id,
                 "company" + id + "@example.com",
-                "+46701234567",
+                "+46 070 123 45 67",
                 "ABC Company",
                 "Jane Smith"
         );
@@ -283,6 +372,24 @@ class ParticipantServiceTest {
         public Participant save(Participant participant) {
             participants.add(participant);
             return participant;
+        }
+
+        @Override
+        public boolean existsByEmail(String email) {
+            return participants.stream()
+                    .anyMatch(participant ->
+                            participant.getEmail().equalsIgnoreCase(email.strip())
+                    );
+        }
+
+        @Override
+        public boolean existsByPhoneNumber(String phoneNumber) {
+            return participants.stream()
+                    .anyMatch(participant ->
+                            PhoneNumberNormalizer.normalize(
+                                    participant.getPhoneNumber()
+                            ).equals(PhoneNumberNormalizer.normalize(phoneNumber))
+                    );
         }
 
         @Override

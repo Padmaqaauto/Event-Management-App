@@ -28,6 +28,21 @@ class ParticipantTest {
     }
 
     @Test
+    void shouldTrimRegistrationFieldsAndPreservePunctuationAndUnicode() {
+        IndividualParticipant participant = new IndividualParticipant(
+                "  élodie@example.com  ",
+                "  +46 070 123 45 67  ",
+                "  O'Connor-Smith  ",
+                "  García  "
+        );
+
+        assertEquals("élodie@example.com", participant.getEmail());
+        assertEquals("+46 070 123 45 67", participant.getPhoneNumber());
+        assertEquals("O'Connor-Smith", participant.getFirstName());
+        assertEquals("García", participant.getLastName());
+    }
+
+    @Test
     void shouldCreateExistingIndividualParticipant() {
 
         IndividualParticipant participant =
@@ -42,6 +57,32 @@ class ParticipantTest {
         assertEquals(1, participant.getId());
         assertEquals("john@example.com", participant.getEmail());
         assertEquals("John Williams", participant.getParticipantName());
+    }
+
+    @Test
+    void shouldLoadExistingParticipantWithLegacyPhoneNumber() {
+        IndividualParticipant participant = new IndividualParticipant(
+                1L,
+                "john@example.com",
+                "070123456",
+                "John",
+                "Williams"
+        );
+
+        assertEquals("070123456", participant.getPhoneNumber());
+    }
+
+    @Test
+    void shouldRejectPhoneNumberWithoutTenLocalDigits() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new IndividualParticipant(
+                        "john@example.com",
+                        "070123456",
+                        "John",
+                        "Williams"
+                )
+        );
     }
 
     @Test
@@ -183,6 +224,48 @@ class ParticipantTest {
                         "John",
                         "Williams"
                 ));
+    }
+
+    @Test
+    void shouldRejectParticipantFieldsLongerThanDatabaseColumns() {
+        assertAll(
+                () -> assertThrows(
+                        IllegalArgumentException.class,
+                        () -> new IndividualParticipant(
+                                "a".repeat(250) + "@example.com",
+                                "123",
+                                "First",
+                                "Last"
+                        )
+                ),
+                () -> assertThrows(
+                        IllegalArgumentException.class,
+                        () -> new IndividualParticipant(
+                                "person@example.com",
+                                "1".repeat(41),
+                                "First",
+                                "Last"
+                        )
+                ),
+                () -> assertThrows(
+                        IllegalArgumentException.class,
+                        () -> new IndividualParticipant(
+                                "person@example.com",
+                                "123",
+                                "N".repeat(101),
+                                "Last"
+                        )
+                ),
+                () -> assertThrows(
+                        IllegalArgumentException.class,
+                        () -> new OrganizationParticipant(
+                                "person@example.com",
+                                "123",
+                                "N".repeat(151),
+                                "Contact"
+                        )
+                )
+        );
     }
 
     @Test

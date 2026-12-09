@@ -14,6 +14,13 @@ The mandatory application scope is a **console-based Event Management System**. 
 - Invite participants to events.
 - Update invitations to `PENDING`, `ACCEPTED`, or `DECLINED`.
 - Prevent duplicate invitations for the same participant and event.
+- Participant and organizer email addresses are independently unique,
+  case-insensitively; duplicates are reported as soon as the email field is
+  entered. Participant phone numbers must contain exactly 10 local digits
+  (the default country code is +46); common display formatting and an optional
+  +46 prefix are accepted. Phone numbers are unique within participant records
+  after normalization; organizers do not store phone numbers. Event titles are
+  not unique.
 - Prevent accepted invitations from exceeding event capacity.
 - View upcoming events.
 - View participants invited to an event.
@@ -45,6 +52,12 @@ The console menu provides:
 Option 8, **View Participants and Invitations for an Event**, offers filters for all invitations or only `PENDING`, `ACCEPTED`, or `DECLINED` invitations.
 
 The implemented domain model uses `Participant`, `IndividualParticipant`, and `OrganizationParticipant`. An organization is represented by organization information stored with an organization participant; the implementation does not require a separate organization CRUD module or organization entity.
+
+Event creation requires a nonblank description and a start time in the future;
+the end must follow the start. Event updates may preserve an unchanged
+historical schedule, but a changed schedule must start in the future. Capacity
+cannot be reduced below the number of accepted invitations. Console validation
+reports invalid fields before requesting the next field where possible.
 
 ## Architecture
 
