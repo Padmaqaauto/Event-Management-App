@@ -1,5 +1,8 @@
 package se.lexicon.eventmanagement.model;
 
+import se.lexicon.eventmanagement.validation.EmailAddressValidator;
+import se.lexicon.eventmanagement.validation.PhoneNumberNormalizer;
+
 public abstract class Participant {
 
     private long id;
@@ -8,22 +11,8 @@ public abstract class Participant {
 
     // constructor for new participant
     public Participant(String email, String phoneNumber) {
-
-        if (email == null || email.isBlank()
-                || !email.contains("@")
-                || !email.contains(".")) {
-            throw new IllegalArgumentException(
-                    "Email must be valid."
-            );
-        }
-
-        if (phoneNumber == null || phoneNumber.isBlank()) {
-            throw new IllegalArgumentException(
-                    "Phone number cannot be null or blank."
-            );
-        }
-        this.email = email.trim();
-        this.phoneNumber = phoneNumber.trim();
+        this.email = EmailAddressValidator.normalize(email, "Email");
+        this.phoneNumber = normalizePhoneNumber(phoneNumber, true);
     }
 
     // constructor for existing participant
@@ -35,24 +24,30 @@ public abstract class Participant {
             );
         }
 
-        if (email == null || email.isBlank()
-                || !email.contains("@")
-                || !email.contains(".")) {
-            throw new IllegalArgumentException(
-                    "Email must be valid."
-            );
-        }
+        this.id = id;
+        this.email = EmailAddressValidator.normalize(email, "Email");
+        this.phoneNumber = normalizePhoneNumber(phoneNumber, false);
+    }
 
+    private String normalizePhoneNumber(
+            String phoneNumber,
+            boolean validateNewNumber
+    ) {
         if (phoneNumber == null || phoneNumber.isBlank()) {
             throw new IllegalArgumentException(
                     "Phone number cannot be null or blank."
             );
         }
-
-        this.id = id;
-        this.email = email.trim();
-        this.phoneNumber = phoneNumber.trim();
-
+        String normalizedPhoneNumber = phoneNumber.strip();
+        if (normalizedPhoneNumber.length() > 40) {
+            throw new IllegalArgumentException(
+                    "Phone number cannot exceed 40 characters."
+            );
+        }
+        if (validateNewNumber) {
+            PhoneNumberNormalizer.normalize(normalizedPhoneNumber);
+        }
+        return normalizedPhoneNumber;
     }
 
     //Getters

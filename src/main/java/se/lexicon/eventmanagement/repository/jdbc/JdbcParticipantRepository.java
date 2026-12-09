@@ -2,10 +2,12 @@
 package se.lexicon.eventmanagement.repository.jdbc;
 
 import se.lexicon.eventmanagement.database.DatabaseConnection;
+import se.lexicon.eventmanagement.exception.DuplicateParticipantException;
 import se.lexicon.eventmanagement.model.IndividualParticipant;
 import se.lexicon.eventmanagement.model.OrganizationParticipant;
 import se.lexicon.eventmanagement.model.Participant;
 import se.lexicon.eventmanagement.repository.ParticipantRepository;
+import se.lexicon.eventmanagement.validation.PhoneNumberNormalizer;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -69,9 +71,11 @@ public class JdbcParticipantRepository implements ParticipantRepository {
             throw new SQLException("Participant could not be saved.");
 
         } catch (SQLException e) {
-
+            if ("23505".equals(e.getSQLState())) {
+                throw duplicateParticipantException(e);
+            }
             throw new IllegalStateException(
-                    "Error while saving participant.", e
+                    "Unable to save participant due to a database error.", e
             );
         }
     }
@@ -113,6 +117,87 @@ public class JdbcParticipantRepository implements ParticipantRepository {
 
             throw new IllegalStateException(
                     "Error while retrieving participant.", e
+            );
+        }
+    }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("Email is required.");
+        }
+
+        String sql = """
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM public.participants
+                    WHERE LOWER(email) = LOWER(?)
+                )
+                """;
+
+        try (
+                Connection connection = databaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)
+        ) {
+            statement.setString(1, email.strip());
+            try (ResultSet resultSet = statement.executeQuery()) {
+                resultSet.next();
+                return resultSet.getBoolean(1);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "Unable to check participant email.", e
+            );
+        }
+    }
+
+    @Override
+    public boolean existsByPhoneNumber(String phoneNumber) {
+        if (phoneNumber == null || phoneNumber.isBlank()) {
+            throw new IllegalArgumentException("Phone number is required.");
+        }
+        String normalizedPhoneNumber =
+                PhoneNumberNormalizer.normalize(phoneNumber);
+
+        String sql = """
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM public.participants
+                    WHERE CASE
+                        WHEN LEFT(REGEXP_REPLACE(
+                            BTRIM(phone_number),
+                            '[[:space:]()./-]',
+                            '',
+                            'g'
+                        ), 3) = '+46'
+                        THEN SUBSTRING(REGEXP_REPLACE(
+                            BTRIM(phone_number),
+                            '[[:space:]()./-]',
+                            '',
+                            'g'
+                        ) FROM 4)
+                        ELSE REGEXP_REPLACE(
+                            BTRIM(phone_number),
+                            '[[:space:]()./-]',
+                            '',
+                            'g'
+                        )
+                    END = ?
+                )
+                """;
+
+        try (
+                Connection connection = databaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)
+        ) {
+            statement.setString(1, normalizedPhoneNumber);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                resultSet.next();
+                return resultSet.getBoolean(1);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "Unable to check participant phone number.", e
             );
         }
     }
@@ -203,6 +288,9 @@ public class JdbcParticipantRepository implements ParticipantRepository {
             );
 
         } catch (SQLException e) {
+            if ("23505".equals(e.getSQLState())) {
+                throw duplicateParticipantException(e);
+            }
 
             throw new IllegalStateException(
                     "Error while updating participant.", e
@@ -242,6 +330,31 @@ public class JdbcParticipantRepository implements ParticipantRepository {
                     "Error while deleting participant.", e
             );
         }
+    }
+
+    private DuplicateParticipantException duplicateParticipantException(
+            SQLException exception
+    ) {
+        String databaseMessage = exception.getMessage();
+        if (databaseMessage != null
+                && databaseMessage.contains("uq_participant_phone_number")) {
+            return new DuplicateParticipantException(
+                    "Participant phone number already exists.",
+                    exception
+            );
+        }
+        if (databaseMessage != null
+                && (databaseMessage.contains("uq_participant_email_ci")
+                || databaseMessage.contains("uq_participant_email"))) {
+            return new DuplicateParticipantException(
+                    "Participant email already exists.",
+                    exception
+            );
+        }
+        return new DuplicateParticipantException(
+                "Participant email or phone number already exists.",
+                exception
+        );
     }
 
     // Set the common and type-specific participant fields

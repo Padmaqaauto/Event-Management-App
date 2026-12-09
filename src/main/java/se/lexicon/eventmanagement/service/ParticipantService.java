@@ -1,8 +1,11 @@
 
 package se.lexicon.eventmanagement.service;
 
+import se.lexicon.eventmanagement.exception.DuplicateParticipantException;
 import se.lexicon.eventmanagement.model.Participant;
 import se.lexicon.eventmanagement.repository.ParticipantRepository;
+import se.lexicon.eventmanagement.validation.EmailAddressValidator;
+import se.lexicon.eventmanagement.validation.PhoneNumberNormalizer;
 
 import java.util.List;
 import java.util.Optional;
@@ -37,7 +40,40 @@ public class ParticipantService {
             );
         }
 
+        ensureEmailIsAvailable(participant.getEmail());
+        ensurePhoneNumberIsAvailable(participant.getPhoneNumber());
         return participantRepository.save(participant);
+    }
+
+    public void ensurePhoneNumberIsAvailable(String phoneNumber) {
+        if (phoneNumber == null || phoneNumber.isBlank()) {
+            throw new IllegalArgumentException("Phone number is required.");
+        }
+        String normalizedPhoneNumber = phoneNumber.strip();
+        if (normalizedPhoneNumber.length() > 40) {
+            throw new IllegalArgumentException(
+                    "Phone number cannot exceed 40 characters."
+            );
+        }
+        String comparisonValue =
+                PhoneNumberNormalizer.normalize(normalizedPhoneNumber);
+        if (participantRepository.existsByPhoneNumber(comparisonValue)) {
+            throw new DuplicateParticipantException(
+                    "Participant phone number already exists.", null
+            );
+        }
+    }
+
+    public void ensureEmailIsAvailable(String email) {
+        String normalizedEmail = EmailAddressValidator.normalize(
+                email,
+                "Email"
+        );
+        if (participantRepository.existsByEmail(normalizedEmail)) {
+            throw new DuplicateParticipantException(
+                    "Participant email already exists.", null
+            );
+        }
     }
 
     // --------------------------------------------------
@@ -72,6 +108,13 @@ public class ParticipantService {
             );
         }
 
+        if (participant.getId() <= 0) {
+            throw new IllegalArgumentException(
+                    "Participant ID must be greater than zero."
+            );
+        }
+
+        PhoneNumberNormalizer.normalize(participant.getPhoneNumber());
         return participantRepository.update(participant);
     }
 

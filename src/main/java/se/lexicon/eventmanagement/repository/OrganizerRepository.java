@@ -13,6 +13,9 @@ public interface OrganizerRepository {
     // Find an organizer using its ID
     Optional<Organizer> findById(long id);
 
+    // Check whether an email address is already registered
+    boolean existsByEmail(String email);
+
     // Retrieve all organizers
     List<Organizer> findAll();
 }

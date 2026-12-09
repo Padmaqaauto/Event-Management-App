@@ -180,9 +180,15 @@ public class InvitationService {
             }
         }
 
-        invitation.setStatus(newStatus);
+        Invitation updatedInvitation = new Invitation(
+                invitation.getId(),
+                invitation.getEvent(),
+                invitation.getParticipant(),
+                newStatus,
+                invitation.getCreatedAt()
+        );
 
-        return invitationRepository.update(invitation);
+        return invitationRepository.update(updatedInvitation);
     }
 
 

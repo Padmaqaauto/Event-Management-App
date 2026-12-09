@@ -4,9 +4,10 @@
 -- Purpose: Define the PostgreSQL tables and their relationships.
 --
 -- Responsibility of this file:
---   * CREATE TABLE statements only.
---   * Primary keys, foreign keys, NOT NULL rules, UNIQUE rules and CHECK rules
---     are defined inside the table declarations.
+--   * CREATE TABLE statements, participant phone validation, and functional
+--     unique email/phone indexes.
+--   * Table constraints are defined in table declarations; normalized
+--     uniqueness is enforced by indexes at the end of the file.
 --
 -- Do not place sample INSERT, SELECT, UPDATE or DELETE statements here.
 -- Those examples belong in EventManagementApplication.sql.
@@ -24,7 +25,19 @@ CREATE TABLE IF NOT EXISTS public.organizer (
     name        VARCHAR(150) NOT NULL,
     email       VARCHAR(254) NOT NULL,
     created_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    updated_at  TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT chk_organizer_name
+        CHECK (btrim(name) <> ''),
+
+    CONSTRAINT chk_organizer_email
+        CHECK (
+            email = btrim(email)
+            AND btrim(email) <> ''
+            AND email !~ '[[:space:]]'
+            AND POSITION('@' IN email) > 0
+            AND POSITION('.' IN email) > 0
+        )
 );
 
 -- ----------------------------------------------------------------------------
@@ -79,13 +92,38 @@ CREATE TABLE IF NOT EXISTS public.participants (
 
     CONSTRAINT chk_participant_email
         CHECK (
-            btrim(email) <> ''
+            email = btrim(email)
+            AND btrim(email) <> ''
+            AND email !~ '[[:space:]]'
             AND POSITION('@' IN email) > 0
             AND POSITION('.' IN email) > 0
         ),
 
-    CONSTRAINT chk_participant_phone
-        CHECK (btrim(phone_number) <> ''),
+    CONSTRAINT chk_participant_phone_ten_digits
+        CHECK (
+            (
+                CASE
+                    WHEN LEFT(REGEXP_REPLACE(
+                        BTRIM(phone_number),
+                        '[[:space:]()./-]',
+                        '',
+                        'g'
+                    ), 3) = '+46'
+                    THEN SUBSTRING(REGEXP_REPLACE(
+                        BTRIM(phone_number),
+                        '[[:space:]()./-]',
+                        '',
+                        'g'
+                    ) FROM 4)
+                    ELSE REGEXP_REPLACE(
+                        BTRIM(phone_number),
+                        '[[:space:]()./-]',
+                        '',
+                        'g'
+                    )
+                END
+            ) ~ '^[0-9]{10}$'
+        ),
 
     CONSTRAINT chk_participant_details
         CHECK (
@@ -139,5 +177,37 @@ CREATE TABLE IF NOT EXISTS public.invitations (
     CONSTRAINT chk_invitation_status
         CHECK (status IN ('PENDING', 'ACCEPTED', 'DECLINED'))
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_organizer_email_ci
+    ON public.organizer (LOWER(email));
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_participant_email_ci
+    ON public.participants (LOWER(email));
+
+-- Compare local numbers and numbers prefixed with the default +46 country
+-- code using the same ten-digit local representation.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_participant_phone_number
+    ON public.participants (
+        (CASE
+            WHEN LEFT(REGEXP_REPLACE(
+                BTRIM(phone_number),
+                '[[:space:]()./-]',
+                '',
+                'g'
+            ), 3) = '+46'
+            THEN SUBSTRING(REGEXP_REPLACE(
+                BTRIM(phone_number),
+                '[[:space:]()./-]',
+                '',
+                'g'
+            ) FROM 4)
+            ELSE REGEXP_REPLACE(
+                BTRIM(phone_number),
+                '[[:space:]()./-]',
+                '',
+                'g'
+            )
+        END)
+    );
 
 -- End of schema.sql

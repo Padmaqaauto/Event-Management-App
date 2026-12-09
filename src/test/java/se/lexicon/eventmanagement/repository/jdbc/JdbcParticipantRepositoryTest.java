@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import se.lexicon.eventmanagement.database.DatabaseConnection;
+import se.lexicon.eventmanagement.exception.DuplicateParticipantException;
 import se.lexicon.eventmanagement.model.IndividualParticipant;
 import se.lexicon.eventmanagement.model.OrganizationParticipant;
 import se.lexicon.eventmanagement.model.Participant;
@@ -89,6 +90,69 @@ class JdbcParticipantRepositoryTest {
                 savedOrganization.getOrganizationName());
         assertEquals(participant.getContactPerson(),
                 savedOrganization.getContactPerson());
+    }
+
+    @Test
+    void saveShouldRejectDuplicateEmail() {
+        IndividualParticipant participant = createIndividual();
+        Participant saved = participantRepository.save(participant);
+        savedParticipantIds.add(saved.getId());
+
+        IndividualParticipant duplicate = new IndividualParticipant(
+                participant.getEmail().toUpperCase(),
+                "0707654321",
+                "Other",
+                "Participant"
+        );
+
+        assertThrows(
+                DuplicateParticipantException.class,
+                () -> participantRepository.save(duplicate)
+        );
+    }
+
+    @Test
+    void existsByEmailShouldFindRegisteredParticipantEmail() {
+        IndividualParticipant saved = saveIndividual();
+
+        assertTrue(participantRepository.existsByEmail(saved.getEmail()));
+        assertTrue(participantRepository.existsByEmail(
+                " " + saved.getEmail().toUpperCase() + " "
+        ));
+        assertFalse(participantRepository.existsByEmail(uniqueEmail()));
+    }
+
+    @Test
+    void saveShouldRejectDuplicatePhoneNumber() {
+        IndividualParticipant participant = createIndividual();
+        Participant saved = participantRepository.save(participant);
+        savedParticipantIds.add(saved.getId());
+
+        IndividualParticipant duplicate = new IndividualParticipant(
+                uniqueEmail(),
+                "+46 070-123-45-67",
+                "Other",
+                "Participant"
+        );
+
+        DuplicateParticipantException exception = assertThrows(
+                DuplicateParticipantException.class,
+                () -> participantRepository.save(duplicate)
+        );
+        assertEquals(
+                "Participant phone number already exists.",
+                exception.getMessage()
+        );
+    }
+
+    @Test
+    void existsByPhoneNumberShouldFindEquivalentFormatting() {
+        IndividualParticipant saved = saveIndividual();
+
+        assertTrue(participantRepository.existsByPhoneNumber(
+                "+46 (070) 123-45-67"
+        ));
+        assertFalse(participantRepository.existsByPhoneNumber("0799999999"));
     }
 
     // --------------------------------------------------

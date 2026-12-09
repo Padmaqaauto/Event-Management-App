@@ -40,7 +40,7 @@ class InvitationTest {
         participant = new IndividualParticipant(
                 1L,
                 "john@example.com",
-                "+46701234567",
+                "+460701234567",
                 "John",
                 "Doe"
         );

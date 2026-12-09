@@ -6,14 +6,21 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import se.lexicon.eventmanagement.database.DatabaseConnection;
+import se.lexicon.eventmanagement.exception.EventCapacityExceededException;
 import se.lexicon.eventmanagement.model.Event;
+import se.lexicon.eventmanagement.model.IndividualParticipant;
+import se.lexicon.eventmanagement.model.Invitation;
+import se.lexicon.eventmanagement.model.InvitationStatus;
 import se.lexicon.eventmanagement.model.Organizer;
+import se.lexicon.eventmanagement.model.Participant;
 import se.lexicon.eventmanagement.testutil.TestDatabaseSupport;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -23,15 +30,18 @@ class JdbcEventRepositoryTest {
     private DatabaseConnection databaseConnection;
     private JdbcEventRepository eventRepository;
     private JdbcOrganizerRepository organizerRepository;
+    private JdbcParticipantRepository participantRepository;
     private Organizer savedOrganizer;
     private Long savedOrganizerId;
     private Event savedEvent;
+    private final List<Long> savedParticipantIds = new ArrayList<>();
 
     @BeforeEach
     void setUp() throws SQLException {
         databaseConnection = TestDatabaseSupport.createDatabaseConnection();
         eventRepository = new JdbcEventRepository(databaseConnection);
         organizerRepository = new JdbcOrganizerRepository(databaseConnection);
+        participantRepository = new JdbcParticipantRepository(databaseConnection);
         savedOrganizer = createOrganizer();
     }
 
@@ -191,6 +201,75 @@ class JdbcEventRepositoryTest {
         assertFalse(result.getUpdatedAt().isBefore(savedEvent.getUpdatedAt()));
     }
 
+    @Test
+    void updateShouldRejectCapacityBelowAcceptedParticipants() {
+        Event initialEvent = new Event(
+                "Capacity Reduction Test",
+                "Testing accepted participant capacity",
+                LocalDateTime.of(2027, 4, 10, 10, 0),
+                LocalDateTime.of(2027, 4, 10, 12, 0),
+                "Malmo",
+                2,
+                savedOrganizer
+        );
+        savedEvent = eventRepository.save(initialEvent);
+
+        JdbcInvitationRepository invitationRepository =
+                new JdbcInvitationRepository(
+                        databaseConnection,
+                        eventRepository,
+                        participantRepository
+                );
+        for (int i = 1; i <= 2; i++) {
+            Participant participant = participantRepository.save(
+                    new IndividualParticipant(
+                            "capacity-" + UUID.randomUUID() + "@test.com",
+                            "07" + String.format(
+                                    "%08d",
+                                    Math.floorMod(
+                                            UUID.randomUUID()
+                                                    .getMostSignificantBits(),
+                                            100_000_000L
+                                    )
+                            ),
+                            "Test",
+                            "Participant"
+                    )
+            );
+            savedParticipantIds.add(participant.getId());
+
+            Invitation invitation = invitationRepository.save(
+                    new Invitation(savedEvent, participant)
+            );
+            invitation.setStatus(InvitationStatus.ACCEPTED);
+            invitationRepository.update(invitation);
+        }
+
+        Event reducedCapacity = new Event(
+                savedEvent.getId(),
+                savedEvent.getTitle(),
+                savedEvent.getDescription(),
+                savedEvent.getStartDateTime(),
+                savedEvent.getEndDateTime(),
+                savedEvent.getLocation(),
+                1,
+                savedOrganizer,
+                savedEvent.getCreatedAt(),
+                savedEvent.getUpdatedAt()
+        );
+
+        assertThrows(
+                EventCapacityExceededException.class,
+                () -> eventRepository.update(reducedCapacity)
+        );
+        assertEquals(
+                2,
+                eventRepository.findById(savedEvent.getId())
+                        .orElseThrow()
+                        .getCapacity()
+        );
+    }
+
 
 
     @Test
@@ -288,6 +367,18 @@ class JdbcEventRepositoryTest {
             }
         } catch (RuntimeException | Error failure) {
             cleanupFailure = failure;
+        }
+
+        for (long participantId : savedParticipantIds) {
+            try {
+                participantRepository.deleteById(participantId);
+            } catch (RuntimeException | Error failure) {
+                if (cleanupFailure == null) {
+                    cleanupFailure = failure;
+                } else {
+                    cleanupFailure.addSuppressed(failure);
+                }
+            }
         }
 
         try {

@@ -8,7 +8,10 @@ import se.lexicon.eventmanagement.model.Event;
 import se.lexicon.eventmanagement.model.Organizer;
 import se.lexicon.eventmanagement.repository.EventRepository;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -17,6 +20,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class EventServiceTest {
 
+    private final Clock testClock = Clock.fixed(
+            Instant.parse("2026-12-09T10:00:00Z"),
+            ZoneOffset.UTC
+    );
     private FakeEventRepository eventRepository;
     private EventService eventService;
     private Organizer organizer;
@@ -26,14 +33,14 @@ class EventServiceTest {
 
         eventRepository = new FakeEventRepository();
 
-        eventService = new EventService(eventRepository);
+        eventService = new EventService(eventRepository, testClock);
 
         organizer = new Organizer(
                 1L,
                 "Mather",
                 "Mathew.williams@gmail.com",
-                LocalDateTime.now(),
-                LocalDateTime.now()
+                LocalDateTime.now(testClock),
+                LocalDateTime.now(testClock)
         );
     }
 
@@ -44,6 +51,14 @@ class EventServiceTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> new EventService(null)
+        );
+    }
+
+    @Test
+    void constructorShouldThrowExceptionWhenClockIsNull() {
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new EventService(eventRepository, null)
         );
     }
 
@@ -70,6 +85,80 @@ class EventServiceTest {
         );
     }
 
+    @Test
+    void createEventShouldRejectPastStartDateTime() {
+
+        Event pastEvent = createEvent(
+                "Past Workshop",
+                LocalDateTime.now(testClock).minusDays(1),
+                "Malmö"
+        );
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> eventService.createEvent(pastEvent)
+        );
+
+        assertEquals(
+                "Event start date and time must be in the future.",
+                exception.getMessage()
+        );
+        assertTrue(eventRepository.findAll().isEmpty());
+    }
+
+    @Test
+    void createEventShouldRejectBlankDescriptionWithoutSaving() {
+        LocalDateTime start = LocalDateTime.now(testClock).plusDays(1);
+        LocalDateTime timestamp = LocalDateTime.now(testClock);
+        Event event = new Event(
+                1L,
+                "Workshop",
+                " ",
+                start,
+                start.plusHours(2),
+                "Malmö",
+                25,
+                organizer,
+                timestamp,
+                timestamp
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> eventService.createEvent(event)
+        );
+        assertTrue(eventRepository.findAll().isEmpty());
+    }
+
+    @Test
+    void createEventShouldRejectStartDateTimeEqualToCurrentTime() {
+        Event event = createEvent(
+                "Current Workshop",
+                LocalDateTime.now(testClock),
+                "Malmö"
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> eventService.createEvent(event)
+        );
+        assertTrue(eventRepository.findAll().isEmpty());
+    }
+
+    @Test
+    void createEventShouldAcceptFutureStartDateTime() {
+        Event event = createEvent(
+                "Future Workshop",
+                LocalDateTime.now(testClock).plusMinutes(1),
+                "Malmö"
+        );
+
+        Event result = eventService.createEvent(event);
+
+        assertNotNull(result);
+        assertEquals(1, eventRepository.findAll().size());
+    }
+
     // Test 4: Update event successfully.
     @Test
     void updateEventShouldUpdateExistingEvent() {
@@ -85,6 +174,60 @@ class EventServiceTest {
         assertEquals(
                 "Advanced Java Workshop",
                 eventRepository.findById(1L).orElseThrow().getTitle()
+        );
+    }
+
+    @Test
+    void updateEventShouldRejectChangedPastScheduleWithoutChangingStoredEvent() {
+        Event originalEvent = createPersistedEvent(
+                1L,
+                "Historical Workshop",
+                LocalDateTime.now(testClock).minusDays(2)
+        );
+        eventRepository.setEvents(List.of(originalEvent));
+        Event changedEvent = createPersistedEvent(
+                1L,
+                "Historical Workshop",
+                LocalDateTime.now(testClock).minusDays(1)
+        );
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> eventService.updateEvent(changedEvent)
+        );
+        assertEquals(
+                originalEvent.getStartDateTime(),
+                eventRepository.findById(1L).orElseThrow().getStartDateTime()
+        );
+    }
+
+    @Test
+    void updateEventShouldAllowUnchangedHistoricalSchedule() {
+        Event originalEvent = createPersistedEvent(
+                1L,
+                "Historical Workshop",
+                LocalDateTime.now(testClock).minusDays(2)
+        );
+        eventRepository.setEvents(List.of(originalEvent));
+        Event updatedEvent = new Event(
+                1L,
+                "Updated Historical Workshop",
+                "Event description",
+                originalEvent.getStartDateTime(),
+                originalEvent.getEndDateTime(),
+                originalEvent.getLocation(),
+                originalEvent.getCapacity(),
+                organizer,
+                originalEvent.getCreatedAt(),
+                originalEvent.getUpdatedAt()
+        );
+
+        Event result = eventService.updateEvent(updatedEvent);
+
+        assertEquals("Updated Historical Workshop", result.getTitle());
+        assertEquals(
+                originalEvent.getStartDateTime(),
+                result.getStartDateTime()
         );
     }
 
@@ -104,7 +247,7 @@ class EventServiceTest {
 
         Event event = createEvent(
                 "Java Workshop",
-                LocalDateTime.now().plusDays(2),
+                LocalDateTime.now(testClock).plusDays(2),
                 "Malmö"
         );
 
@@ -162,13 +305,13 @@ class EventServiceTest {
 
         Event pastEvent = createEvent(
                 "Past Workshop",
-                LocalDateTime.now().minusDays(2),
+                LocalDateTime.now(testClock).minusDays(2),
                 "Malmö"
         );
 
         Event futureEvent = createEvent(
                 "Future Workshop",
-                LocalDateTime.now().plusDays(2),
+                LocalDateTime.now(testClock).plusDays(2),
                 "Malmö"
         );
 
@@ -186,13 +329,13 @@ class EventServiceTest {
 
         Event laterEvent = createEvent(
                 "Later Workshop",
-                LocalDateTime.now().plusDays(5),
+                LocalDateTime.now(testClock).plusDays(5),
                 "Malmö"
         );
 
         Event earlierEvent = createEvent(
                 "Earlier Workshop",
-                LocalDateTime.now().plusDays(2),
+                LocalDateTime.now(testClock).plusDays(2),
                 "Malmö"
         );
 
@@ -211,19 +354,19 @@ class EventServiceTest {
 
         Event thirdEvent = createEvent(
                 "Third Workshop",
-                LocalDateTime.now().plusDays(10),
+                LocalDateTime.now(testClock).plusDays(10),
                 "Malmö"
         );
 
         Event firstEvent = createEvent(
                 "First Workshop",
-                LocalDateTime.now().plusDays(2),
+                LocalDateTime.now(testClock).plusDays(2),
                 "Malmö"
         );
 
         Event secondEvent = createEvent(
                 "Second Workshop",
-                LocalDateTime.now().plusDays(5),
+                LocalDateTime.now(testClock).plusDays(5),
                 "Malmö"
         );
 
@@ -243,13 +386,13 @@ class EventServiceTest {
 
         Event malmoEvent = createEvent(
                 "Java Workshop",
-                LocalDateTime.now().plusDays(2),
+                LocalDateTime.now(testClock).plusDays(2),
                 "Malmö"
         );
 
         Event stockholmEvent = createEvent(
                 "Testing Workshop",
-                LocalDateTime.now().plusDays(3),
+                LocalDateTime.now(testClock).plusDays(3),
                 "Stockholm"
         );
 
@@ -267,7 +410,7 @@ class EventServiceTest {
 
         Event event = createEvent(
                 "Java Workshop",
-                LocalDateTime.now().plusDays(2),
+                LocalDateTime.now(testClock).plusDays(2),
                 "Malmö"
         );
 
@@ -285,7 +428,7 @@ class EventServiceTest {
 
         Event event = createEvent(
                 "Java Workshop",
-                LocalDateTime.now().plusDays(2),
+                LocalDateTime.now(testClock).plusDays(2),
                 "Malmö"
         );
 
@@ -392,15 +535,27 @@ class EventServiceTest {
 
     // Helper method to create an Event object with a database ID.
     private Event createPersistedEvent(long id, String title) {
+        return createPersistedEvent(
+                id,
+                title,
+                LocalDateTime.now(testClock).plusDays(2)
+        );
+    }
 
-        LocalDateTime now = LocalDateTime.now();
+    private Event createPersistedEvent(
+            long id,
+            String title,
+            LocalDateTime startDateTime
+    ) {
+
+        LocalDateTime now = LocalDateTime.now(testClock);
 
         return new Event(
                 id,
                 title,
                 "Event description",
-                now.plusDays(2),
-                now.plusDays(2).plusHours(2),
+                startDateTime,
+                startDateTime.plusHours(2),
                 "Malmö",
                 25,
                 organizer,

@@ -1,6 +1,7 @@
 package se.lexicon.eventmanagement.repository.jdbc;
 
 import se.lexicon.eventmanagement.database.DatabaseConnection;
+import se.lexicon.eventmanagement.exception.DuplicateOrganizerException;
 import se.lexicon.eventmanagement.model.Organizer;
 import se.lexicon.eventmanagement.repository.OrganizerRepository;
 
@@ -64,6 +65,11 @@ public class JdbcOrganizerRepository implements OrganizerRepository {
 
             throw new SQLException("Organizer could not be saved.");
         } catch (SQLException e) {
+            if ("23505".equals(e.getSQLState())) {
+                throw new DuplicateOrganizerException(
+                        "Organizer email already exists.", e
+                );
+            }
             throw new IllegalStateException(
                     "Error while saving organizer.", e
             );
@@ -106,6 +112,36 @@ public class JdbcOrganizerRepository implements OrganizerRepository {
 
             throw new IllegalStateException(
                     "Error while retrieving organizer.", e
+            );
+        }
+    }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("Email is required.");
+        }
+
+        String sql = """
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM public.organizer
+                    WHERE LOWER(email) = LOWER(?)
+                )
+                """;
+
+        try (
+                Connection connection = databaseConnection.getConnection();
+                PreparedStatement statement = connection.prepareStatement(sql)
+        ) {
+            statement.setString(1, email.strip());
+            try (ResultSet resultSet = statement.executeQuery()) {
+                resultSet.next();
+                return resultSet.getBoolean(1);
+            }
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "Unable to check organizer email.", e
             );
         }
     }

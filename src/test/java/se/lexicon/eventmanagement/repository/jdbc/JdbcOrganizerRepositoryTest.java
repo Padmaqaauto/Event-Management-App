@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import se.lexicon.eventmanagement.database.DatabaseConnection;
+import se.lexicon.eventmanagement.exception.DuplicateOrganizerException;
 import se.lexicon.eventmanagement.model.Organizer;
 import se.lexicon.eventmanagement.testutil.TestDatabaseSupport;
 
@@ -75,6 +76,34 @@ class JdbcOrganizerRepositoryTest {
                 IllegalArgumentException.class,
                 () -> organizerRepository.save(null)
         );
+    }
+
+    @Test
+    void saveShouldRejectDuplicateEmail() {
+        String email = "duplicate-" + UUID.randomUUID() + "@test.com";
+        Organizer organizer = new Organizer("First Organizer", email);
+        Organizer saved = organizerRepository.save(organizer);
+        savedOrganizerIds.add(saved.getId());
+
+        assertThrows(
+                DuplicateOrganizerException.class,
+                () -> organizerRepository.save(
+                        new Organizer("Second Organizer", email.toUpperCase())
+                )
+        );
+    }
+
+    @Test
+    void existsByEmailShouldFindRegisteredOrganizerEmail() throws SQLException {
+        Organizer saved = createOrganizer("Email Lookup Organizer");
+
+        assertTrue(organizerRepository.existsByEmail(saved.getEmail()));
+        assertTrue(organizerRepository.existsByEmail(
+                " " + saved.getEmail().toUpperCase() + " "
+        ));
+        assertFalse(organizerRepository.existsByEmail(
+                "missing-" + UUID.randomUUID() + "@test.com"
+        ));
     }
 
     // --------------------------------------------------

@@ -768,7 +768,7 @@ class InvitationServiceTest {
         return new IndividualParticipant(
                 id,
                 "participant" + id + "@example.com",
-                "+46701234567",
+                "+460701234567",
                 "John",
                 "Doe"
         );
@@ -777,7 +777,7 @@ class InvitationServiceTest {
     private IndividualParticipant createNewParticipant() {
         return new IndividualParticipant(
                 "newparticipant@example.com",
-                "+46701234567",
+                "+460701234567",
                 "Jane",
                 "Doe"
         );

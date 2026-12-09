@@ -1,6 +1,8 @@
 package se.lexicon.eventmanagement.repository.jdbc;
 
 import se.lexicon.eventmanagement.database.DatabaseConnection;
+import se.lexicon.eventmanagement.exception.DuplicateEventException;
+import se.lexicon.eventmanagement.exception.EventCapacityExceededException;
 import se.lexicon.eventmanagement.model.Event;
 import se.lexicon.eventmanagement.model.Organizer;
 import se.lexicon.eventmanagement.repository.EventRepository;
@@ -77,6 +79,11 @@ public class JdbcEventRepository implements EventRepository {
             throw new SQLException("Event could not be saved.");
 
         } catch (SQLException e){
+            if ("23505".equals(e.getSQLState())) {
+                throw new DuplicateEventException(
+                        "Event already exists.", e
+                );
+            }
             throw new IllegalStateException(
                     "Error while saving event!", e);
         }
@@ -231,6 +238,18 @@ public class JdbcEventRepository implements EventRepository {
             throw new IllegalArgumentException("EventId must be greater than zero.");
         }
 
+        String lockEventSql = """
+                SELECT capacity
+                FROM public.event
+                WHERE id = ?
+                FOR UPDATE
+                """;
+        String countAcceptedSql = """
+                SELECT COUNT(*)
+                FROM public.invitations
+                WHERE event_id = ?
+                AND status = 'ACCEPTED'
+                """;
         String sql = """
                 UPDATE public.event
                             SET title = ?,
@@ -244,45 +263,93 @@ public class JdbcEventRepository implements EventRepository {
                             WHERE id = ?
                             RETURNING id, created_at, updated_at
                 """;
-        try(Connection connection = databaseConnection.getConnection();
-        PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (Connection connection = databaseConnection.getConnection()) {
+            connection.setAutoCommit(false);
 
-            statement.setString(1, event.getTitle());
-            statement.setString(2,event.getDescription());
-            statement.setTimestamp(3,Timestamp.valueOf(event.getStartDateTime()));
-            statement.setTimestamp(4,Timestamp.valueOf(event.getEndDateTime()));
-            statement.setString(5,event.getLocation());
-            statement.setInt(6,event.getCapacity());
-            statement.setLong(7,event.getOrganizer().getId());
-            statement.setLong(8, event.getId());
+            try {
+                try (PreparedStatement statement =
+                             connection.prepareStatement(lockEventSql)) {
+                    statement.setLong(1, event.getId());
+                    try (ResultSet resultSet = statement.executeQuery()) {
+                        if (!resultSet.next()) {
+                            throw new IllegalArgumentException(
+                                    "Event with ID " + event.getId()
+                                            + " was not found."
+                            );
+                        }
+                    }
+                }
 
+                long acceptedCount;
+                try (PreparedStatement statement =
+                             connection.prepareStatement(countAcceptedSql)) {
+                    statement.setLong(1, event.getId());
+                    try (ResultSet resultSet = statement.executeQuery()) {
+                        resultSet.next();
+                        acceptedCount = resultSet.getLong(1);
+                    }
+                }
 
-            try (ResultSet resultSet = statement.executeQuery()) {
+                if (event.getCapacity() < acceptedCount) {
+                    throw new EventCapacityExceededException(
+                            "Event capacity cannot be reduced below its "
+                                    + acceptedCount + " accepted participants."
+                    );
+                }
 
-            if (resultSet.next()) {
+                Event updatedEvent;
+                try (PreparedStatement statement =
+                             connection.prepareStatement(sql)) {
+                    statement.setString(1, event.getTitle());
+                    statement.setString(2, event.getDescription());
+                    statement.setTimestamp(
+                            3, Timestamp.valueOf(event.getStartDateTime())
+                    );
+                    statement.setTimestamp(
+                            4, Timestamp.valueOf(event.getEndDateTime())
+                    );
+                    statement.setString(5, event.getLocation());
+                    statement.setInt(6, event.getCapacity());
+                    statement.setLong(7, event.getOrganizer().getId());
+                    statement.setLong(8, event.getId());
 
-                return new Event(
-                        resultSet.getLong("id"),
-                        event.getTitle(),
-                        event.getDescription(),
-                        event.getStartDateTime(),
-                        event.getEndDateTime(),
-                        event.getLocation(),
-                        event.getCapacity(),
-                        event.getOrganizer(),
-                        resultSet.getTimestamp("created_at").toLocalDateTime(),
-                        resultSet.getTimestamp("updated_at").toLocalDateTime()
-                );
+                    try (ResultSet resultSet = statement.executeQuery()) {
+                        if (!resultSet.next()) {
+                            throw new IllegalArgumentException(
+                                    "Event with ID " + event.getId()
+                                            + " was not found."
+                            );
+                        }
+                        updatedEvent = new Event(
+                                resultSet.getLong("id"),
+                                event.getTitle(),
+                                event.getDescription(),
+                                event.getStartDateTime(),
+                                event.getEndDateTime(),
+                                event.getLocation(),
+                                event.getCapacity(),
+                                event.getOrganizer(),
+                                resultSet.getTimestamp("created_at")
+                                        .toLocalDateTime(),
+                                resultSet.getTimestamp("updated_at")
+                                        .toLocalDateTime()
+                        );
+                    }
+                }
+
+                connection.commit();
+                return updatedEvent;
+            } catch (SQLException | RuntimeException exception) {
+                try {
+                    connection.rollback();
+                } catch (SQLException rollbackException) {
+                    exception.addSuppressed(rollbackException);
+                }
+                throw exception;
             }
-
-            throw new IllegalArgumentException(
-                    "Event with ID " + event.getId() + " was not found."
-            );
+        } catch (SQLException e) {
+            throw new IllegalStateException("Error while updating event.", e);
         }
-
-    } catch (SQLException e) {
-        throw new IllegalStateException("Error while updating event.", e);
-    }
     }
 
     @Override

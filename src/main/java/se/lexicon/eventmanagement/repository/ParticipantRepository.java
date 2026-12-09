@@ -14,6 +14,12 @@ public interface ParticipantRepository {
     // Find a participant using its ID
     Optional<Participant> findById(long id);
 
+    // Check whether an email address is already registered
+    boolean existsByEmail(String email);
+
+    // Check whether a phone number is already registered
+    boolean existsByPhoneNumber(String phoneNumber);
+
     // Retrieve all participants
     List<Participant> findAll();
 

@@ -1,5 +1,7 @@
 package se.lexicon.eventmanagement.model;
 
+import se.lexicon.eventmanagement.validation.EmailAddressValidator;
+
 import java.time.LocalDateTime;
 
 public class Organizer {
@@ -20,19 +22,8 @@ public class Organizer {
 
     //Constructor for creating new organizer
     public Organizer(String name, String email) {
-        if(name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Name cannot be null or blank");
-        }
-        this.name = name;
-
-        if(email == null || email.isBlank()) {
-            throw new IllegalArgumentException("Email cannot be null or blank");
-        }
-
-        if(!email.contains("@") || !email.contains(".")) {
-            throw new IllegalArgumentException("Please enter a valid email address.");
-        }
-        this.email = email;
+        this.name = normalizeName(name);
+        this.email = EmailAddressValidator.normalize(email, "Organizer email");
     }
 
     // constructor for organizer retrieved from the database
@@ -43,19 +34,8 @@ public class Organizer {
         }
         this.id = id;
 
-        if(name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Name cannot be null or blank");
-        }
-        this.name = name;
-
-        if(email == null || email.isBlank()) {
-            throw new IllegalArgumentException("Email cannot be null or blank");
-        }
-
-        if(!email.contains("@") || !email.contains(".")) {
-            throw new IllegalArgumentException("Please enter a valid email address.");
-        }
-        this.email = email;
+        this.name = normalizeName(name);
+        this.email = EmailAddressValidator.normalize(email, "Organizer email");
 
         if(createdAt == null){
             throw new IllegalArgumentException("Created date cannot be null.");
@@ -96,15 +76,28 @@ public class Organizer {
     }
 
     public void setName(String name) {
-        this.name = name;
+        this.name = normalizeName(name);
     }
 
     public void setEmail(String email) {
-        this.email = email;
+        this.email = EmailAddressValidator.normalize(email, "Organizer email");
     }
 
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    private String normalizeName(String name) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Organizer name is required.");
+        }
+        String normalizedName = name.strip();
+        if (normalizedName.length() > 150) {
+            throw new IllegalArgumentException(
+                    "Organizer name cannot exceed 150 characters."
+            );
+        }
+        return normalizedName;
     }
 
     public void setCreatedAt(LocalDateTime createdAt) {

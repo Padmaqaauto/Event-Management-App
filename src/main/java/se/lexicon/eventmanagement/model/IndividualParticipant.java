@@ -21,8 +21,8 @@ public class IndividualParticipant extends Participant {
             );
         }
 
-        this.firstName = firstName.trim();
-        this.lastName = lastName.trim();
+        this.firstName = normalizeRequiredText(firstName, "First name");
+        this.lastName = normalizeRequiredText(lastName, "Last name");
     }
 
     //constructor for existing participant
@@ -47,8 +47,18 @@ public class IndividualParticipant extends Participant {
             );
         }
 
-        this.firstName = firstName.trim();
-        this.lastName = lastName.trim();
+        this.firstName = normalizeRequiredText(firstName, "First name");
+        this.lastName = normalizeRequiredText(lastName, "Last name");
+    }
+
+    private String normalizeRequiredText(String value, String fieldName) {
+        String normalizedValue = value.strip();
+        if (normalizedValue.length() > 100) {
+            throw new IllegalArgumentException(
+                    fieldName + " cannot exceed 100 characters."
+            );
+        }
+        return normalizedValue;
     }
 
     public String getFirstName() {
