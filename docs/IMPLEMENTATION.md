@@ -270,9 +270,12 @@ Implementation is carried out incrementally. Each major feature is developed, te
 
 ### Verification
 
-- [x] Complete end-to-end console workflow verification.
-- [x] Execute repository integration tests against an isolated PostgreSQL test database.
+- [x] Run an exit-only console smoke test: startup displayed the menu and input `0` exited normally.
+- [x] Run automated model and service unit tests separately from the console smoke test.
+- [x] Run JDBC repository integration tests historically against the dedicated isolated PostgreSQL test database.
 - [x] Review Git commits and documentation.
+
+Individual console menu workflows were not verified end-to-end. The exit-only smoke test did not select a database-backed menu operation.
 
 ### Deliverables
 
@@ -291,25 +294,22 @@ Implementation is carried out incrementally. Each major feature is developed, te
 | Service unit testing | JUnit 5 with fake repository implementations |
 | Repository testing | JUnit 5 and PostgreSQL |
 | Transaction testing | JDBC integration tests |
-| Console workflow testing | Manual and/or JUnit console testing |
+| Console execution check | Exit-only smoke test; no automated menu-by-menu end-to-end suite |
 | Build verification | Maven |
 
 ## Current Test Coverage
 
-| Test Area | Test Class |
+| Test Area | Test Class(es) and verified examples |
 |---|---|
-| Event model | `EventTest` |
-| Event service | `EventServiceTest` |
-| Event repository | `JdbcEventRepositoryTest` |
-| Participant model | `ParticipantTest` |
-| Participant service | `ParticipantServiceTest` |
-| Participant repository | `JdbcParticipantRepositoryTest` |
-| Invitation model | `InvitationTest` |
-| Invitation service | `InvitationServiceTest` |
-| Invitation repository | `JdbcInvitationRepositoryTest` |
-| Organizer service | `OrganizerServiceTest` |
-| Organizer repository | `JdbcOrganizerRepositoryTest` |
+| Domain models | `EventTest`, `ParticipantTest`, `InvitationTest` |
+| Event service | `EventServiceTest`; `getUpcomingEventsShouldReturnEventsInChronologicalOrder()` and `getEventsSortedByStartDateShouldReturnChronologicalOrder()` cover ordering across different dates. A direct same-date/different-time case was not identified. |
+| Participant and organizer services | `ParticipantServiceTest`, `OrganizerServiceTest` |
+| Invitation service | `InvitationServiceTest`; status-filter tests include `filterInvitationsByStatusShouldReturnPendingInvitations()`, `filterInvitationsByStatusShouldReturnAcceptedInvitations()`, and `filterInvitationsByStatusShouldReturnDeclinedInvitations()`. Available-spot cases include `getAvailableSpotsShouldCountOnlyAcceptedInvitations()` and `getAvailableSpotsShouldReturnZeroWhenEventIsFull()`. |
+| JDBC repositories | `JdbcEventRepositoryTest`, `JdbcInvitationRepositoryTest`, `JdbcOrganizerRepositoryTest`, `JdbcParticipantRepositoryTest` |
 | Test database URL guard | `TestDatabaseSupportTest` |
+| Retained web scaffold (outside console assignment scope) | `EventControllerTest`, `HomeControllerTest`, `InvitationControllerTest`, `ParticipantControllerTest` |
+
+`EventManagementApplicationTest`, `GlobalExceptionHandlerTest`, and `ConsoleMenuTest` currently contain only empty test classes and no test methods. They provide no application-startup, exception-handler, or console-menu test coverage.
 
 The repository integration tests insert and delete their own database fixtures. They must run only against the dedicated isolated test database described in `TEST_PLAN.md`.
 
@@ -342,9 +342,11 @@ Record Maven test outcomes with the actual execution evidence; do not infer a su
 
 # Current Implementation Status
 
-The main domain, repository, service, database, and console layers are implemented. Earlier isolated PostgreSQL verification passed 51 tests across the four JDBC repository integration test classes, and a full `mvn clean verify` passed 186 tests with 0 failures, 0 errors, and 0 skipped. Test database cleanup was verified, and the implementation was merged through PR #42.
+The main domain, repository, service, database, and console layers are implemented. The following are distinct historical and CI results; these tests were not rerun as part of this documentation correction:
 
-The latest documentation review ran 137 selected model, service, and database-URL safety tests successfully on JDK 27 and an exit-only console smoke run.
+- **Historical local verification during the available-spots implementation (PR #46; local execution date not independently recorded):** `mvn clean verify` reported 196 passed, 0 failures, 0 errors, and 0 skipped against the dedicated isolated PostgreSQL test database.
+- **Latest GitHub Actions run #146 (2026-12-04 13:39 UTC), commit `a38eb5b`:** 196 tests reported, 0 failures, 0 errors, and 53 skipped. All 53 skipped tests belong to the four JDBC repository integration suites. The workflow does not provide a PostgreSQL service or test-database credentials; `TestDatabaseSupport` aborts those integration tests when its required configuration is unavailable. The CI build and JAR upload succeeded; skipped tests are not passing tests.
+- **Console execution:** the documented smoke run verifies startup, menu display, and exit only. It does not verify individual menu workflows.
 
 ---
 

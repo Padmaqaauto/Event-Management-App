@@ -58,6 +58,9 @@
 - [x] `InvitationService`.
 - [x] `OrganizerService`.
 - [x] Upcoming event filtering and sorting.
+- [x] Option 7 displays available event spots in the upcoming-event listing.
+- [x] Option 8 filters invitations by ALL, PENDING, ACCEPTED, or DECLINED.
+- [ ] Direct same-date/different-time sorting test not identified; chronological sorting is implemented and tested across dates.
 - [x] Duplicate invitation check.
 - [x] Only accepted invitations counted toward capacity.
 - [x] Acceptance capacity transaction and rollback.
@@ -75,6 +78,7 @@
 - [x] Update invitation status.
 - [x] View upcoming events.
 - [x] View event participants/invitations.
+- [x] Filter event invitations by ALL, PENDING, ACCEPTED, or DECLINED.
 - [x] View participant events.
 - [x] View attendance.
 - [x] View all participants.
@@ -85,18 +89,18 @@
 - [x] Event/participant/invitation/organizer service tests.
 - [x] JDBC repository test classes.
 - [x] Transaction and concurrency repository tests.
-- [x] Full `mvn clean verify` passed: 186 tests, 0 failures, 0 errors, 0 skipped.
-- [x] Run selected model/service/database-guard tests: 137 passed, 0 failed/errors/skipped on JDK 27.
-- [x] Verify JDBC integration against isolated PostgreSQL: 51 tests passed across four repository classes; test database cleanup verified.
+- [x] Historical local `mvn clean verify` during available-spots implementation (PR #46; exact local run date not independently recorded): 196 passed, 0 failures, 0 errors, 0 skipped against isolated PostgreSQL.
+- [x] Latest CI run #146 on 2026-12-04 at commit `a38eb5b`: 196 reported, 0 failures, 0 errors, 53 skipped; all skipped tests are JDBC repository integration tests.
+- [x] Console smoke evidence is limited to startup and exit; individual menu workflows are not covered by automated end-to-end testing.
 
 ## 8. Documentation
 
 - [x] README aligned to console scope.
 - [x] Requirements aligned to instructor assignment.
-- [x] Implementation plan scope corrected.
+- [x] Implementation documentation (`docs/IMPLEMENTATION.md`) aligned to assignment scope.
 - [x] UML diagram describes actual domain classes.
 - [x] UML includes DAO/repository, service, and application layer class diagrams.
-- [x] Project summary, completion report, final checklist, and implementation plan documented.
+- [x] Project summary, completion report, final checklist, and implementation history documented.
 - [x] Database design uses actual table names.
 - [x] Flowchart is console-only.
 - [x] Test plan removes web requirements.

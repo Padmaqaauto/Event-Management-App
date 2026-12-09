@@ -33,7 +33,9 @@
 - [x] Database environment variables documented.
 - [x] Maven build command documented.
 - [x] Console run command documented.
-- [x] Full Maven verification recorded: 186 passed, 0 failures, errors, or skips.
+- [x] Maven `clean verify` command documented.
+- [x] Historical local verification (196 passed, 0 failures, 0 errors, 0 skipped against isolated PostgreSQL) is distinguished from CI.
+- [x] Latest CI run #146 is reported as 196 tests, 0 failures, 0 errors, 53 skipped; skipped JDBC tests are not described as passing.
 
 ## 4. Database
 
@@ -66,7 +68,9 @@
 - [x] Event operations documented.
 - [x] Invitation operations documented.
 - [x] Attendance operations documented.
-- [x] Exit-only console smoke output recorded; individual menu workflows remain untested.
+- [x] Exit-only console smoke output recorded; it verifies startup and exit only, not individual menu workflows.
+- [x] Option 7 available-spots display documented.
+- [x] Option 8 invitation status filtering documented.
 
 ## 7. UML and Domain Modeling
 
@@ -87,21 +91,22 @@
 - [x] Unit test areas documented.
 - [x] Repository integration tests documented.
 - [x] Transaction/concurrency tests documented.
-- [x] Selected unit test result recorded (137 passed on JDK 27).
+- [x] Event sorting coverage limitation documented: across-date order is tested; no direct same-date/different-time test was identified.
 - [x] Dedicated test database endpoint documented.
-- [x] JDBC integration (51 passed) and full Maven verification (186 passed, no failures/errors/skips) recorded.
+- [x] Historical local JDBC-backed verification and latest CI skipped-test result are clearly distinguished.
 
 ## 9. Git and CI
 
 - [x] Git and feature-branch workflow documented.
 - [x] GitHub Actions Maven workflow retained.
-- [ ] Workflow is confirmed to run with Java 25.
-- [ ] Artifact upload matches JAR packaging.
+- [x] Workflow is confirmed to set up JDK 25 and run Maven `clean verify`.
+- [x] Workflow artifact upload uses `target/*.jar`.
+- [x] Workflow does not supply a PostgreSQL service/test database configuration; the four JDBC suites are skipped by `TestDatabaseSupport` when required configuration is unavailable.
 
 ## 10. Final Review
 
 - [x] No web features presented as mandatory.
 - [x] No separate organization CRUD presented as mandatory.
 - [x] No invented acceptance rules presented as original assignment rules.
-- [x] Final implementation status and verification evidence are recorded.
+- [x] Implementation status and verification evidence are recorded without treating missing test coverage as missing functionality.
 - [x] Database-backed verification and test database cleanup are recorded.

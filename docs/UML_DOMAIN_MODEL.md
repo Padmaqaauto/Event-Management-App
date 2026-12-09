@@ -233,6 +233,7 @@ classDiagram
         +getAllInvitations() List~Invitation~
         +getInvitationsByEventId(long) List~Invitation~
         +getInvitationsByParticipantId(long) List~Invitation~
+        +filterInvitationsByStatus(List~Invitation~, InvitationStatus) List~Invitation~
         +updateInvitationStatus(long, InvitationStatus) Invitation
         +deleteInvitation(long) boolean
         +getAvailableSpots(Event) int
@@ -267,6 +268,8 @@ classDiagram
     OrganizerService --> OrganizerRepository : manages organizers
     ParticipantService --> ParticipantRepository : manages participants
 ```
+
+Console option 8 invokes `filterInvitationsByStatus(List<Invitation>, InvitationStatus)` for status-specific results; ALL displays the unfiltered event invitations. Option 7 obtains the value displayed for available spots by calling `InvitationService.getAvailableSpots(Event)` for each upcoming event.
 
 ## 7. Application Layer Class Diagram
 

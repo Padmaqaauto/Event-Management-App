@@ -31,6 +31,8 @@ The mandatory application scope is a **console-based Event Management System**. 
 
 A web interface, Spring/Spring MVC, Tomcat deployment, WAR packaging, authentication, authorization, and cross-interface testing are **not required by the original assignment**.
 
+This repository's current deliverable is the standalone console application. Retained `ui.web` source and resource files are non-started, out-of-scope scaffolding; they are not a working required web application.
+
 ## Implemented Console Features
 
 The console menu provides:
@@ -194,22 +196,36 @@ mvn '-Dtest=EventTest,InvitationTest,ParticipantTest,EventServiceTest,Invitation
 
 See `docs/TEST_PLAN.md` for test scope and execution evidence.
 
-## Project Documentation
+The GitHub Actions workflow sets up JDK 25 and runs `mvn clean verify`, but does not provide a PostgreSQL test service or test-database credentials. In the latest run #146 (2026-12-04 13:39 UTC, commit `a38eb5b`), 196 tests were reported, with 0 failures, 0 errors, and 53 skipped; all skipped tests belong to the four JDBC repository integration suites. Do not interpret skipped JDBC tests as passed. See the test plan for the separate historical local PostgreSQL verification and console smoke-test limitations.
 
-| Document | Purpose |
-|---|---|
-| `docs/REQUIREMENTS.md` | Assignment-aligned requirements and business rules |
-| `docs/APP_FLOWCHART.md` | Console application workflows |
-| `docs/UML_DOMAIN_MODEL.md` | Domain and application-layer UML class diagrams |
-| `docs/DATABASE_DESIGN.md` | PostgreSQL tables and constraints |
-| `docs/IMPLEMENTATION.md` | Implementation progress and verification |
-| `docs/PROJECT_OVERVIEW.md` | Project background and scope |
-| `docs/PROJECT_CHECKLIST.md` | Implementation checklist |
-| `docs/TEST_PLAN.md` | Unit, repository, and console test approach |
-| `docs/PROJECT_DOCUMENTATION_CHECKLIST.md` | Documentation review checklist |
-| `docs/PROJECT_SUMMARY.md` | Concise project summary |
-| `docs/PROJECT_COMPLETION_REPORT.md` | Final evidence-based implementation and console report |
-| `docs/FINAL_SUBMISSION_CHECKLIST.md` | Final requirements and readiness checklist |
+## 📚 Project Documentation
+
+### Project Overview
+
+- [Project Overview](docs/PROJECT_OVERVIEW.md) — Background, assignment scope, architecture, and learning outcomes.
+- [Project Summary](docs/PROJECT_SUMMARY.md) — Concise description of capabilities, technology, and project status.
+- [Project Completion Report](docs/PROJECT_COMPLETION_REPORT.md) — Requirement evidence, console menu workflows, database design, and verification history.
+
+### Requirements and Planning
+
+- [Requirements](docs/REQUIREMENTS.md) — Assignment requirements, business rules, and implementation evidence.
+- [Implementation](docs/IMPLEMENTATION.md) — Development phases, implementation progress, and verification activities.
+- [Project Checklist](docs/PROJECT_CHECKLIST.md) — Implementation, database, testing, and scope checklist.
+
+### Architecture and Design
+
+- [Application Flowchart](docs/APP_FLOWCHART.md) — Console startup and operation workflows.
+- [UML Domain Model](docs/UML_DOMAIN_MODEL.md) — Domain model plus repository, service, and application diagrams.
+- [Database Design](docs/DATABASE_DESIGN.md) — PostgreSQL tables, relationships, constraints, and transaction behavior.
+
+### Testing and Quality
+
+- [Test Plan](docs/TEST_PLAN.md) — Unit and JDBC integration coverage, database isolation, and test execution instructions.
+- [Project Documentation Checklist](docs/PROJECT_DOCUMENTATION_CHECKLIST.md) — Documentation, setup, architecture, and verification review checklist.
+
+### Final Submission
+
+- [Final Submission Checklist](docs/FINAL_SUBMISSION_CHECKLIST.md) — Assignment compliance, evidence, and submission readiness checklist.
 
 ## Optional Future Enhancements
 

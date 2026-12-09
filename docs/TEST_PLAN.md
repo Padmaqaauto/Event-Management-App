@@ -1,5 +1,7 @@
 # Test Plan - Event Management System
 
+> **Verification limitations:** The historical local database-backed verification and the latest CI result are different runs. The local run passed all 196 tests against the isolated PostgreSQL test database. CI run #146 reported 196 tests but skipped 53 JDBC integration tests because the workflow does not provide a PostgreSQL test service or test-database credentials. Skipped tests are not passed tests. The documented console smoke test verifies startup and exit only; it is not automated menu-by-menu end-to-end testing. None of these historical tests were rerun during the documentation correction.
+
 ## 1. Scope
 
 Testing focuses on the standalone console application:
@@ -10,7 +12,7 @@ Testing focuses on the standalone console application:
 - Duplicate invitation prevention.
 - Invitation status and capacity behavior.
 - Transaction commit/rollback and concurrent acceptance.
-- Console menu workflows and recoverable input errors.
+- Console dispatch and recoverable input-error handling (inspected; individual workflows are not covered by automated end-to-end tests).
 - Maven build verification.
 
 Browser, Tomcat, Spring, MockMvc, authentication, and cross-interface testing are outside the assignment scope.
@@ -111,7 +113,7 @@ as expected and rolled back; no row was changed or deleted. The full Maven
 suite passed against the isolated database (248 tests, 0 failures or errors),
 with that check-constraint migration still pending.
 
-## 5. Console Test Scenarios
+The console dispatch and workflows were inspected in `ConsoleMenuRunner`. The only documented console execution is an exit-only smoke run using input `0`; it displayed the menu and exited normally without invoking a database operation. It is not automated menu-by-menu end-to-end testing.
 
 Console input is read one line at a time; it does not use `Scanner.nextInt()` or
 `nextLong()`, so invalid numeric tokens are consumed and cannot trap the menu in
@@ -300,26 +302,29 @@ Database tests should verify:
 - Event and participant foreign keys.
 - Cascade deletion for invitations.
 
-## 7. Current Test Status
+## 7. Verification Evidence and Current Test Status
 
-On December 9, 2026, the clean non-JDBC regression suite was run on the
-available JDK 27 runtime:
+### Historical local database-backed verification
 
-```powershell
-mvn clean test '-Dtest=!Jdbc*'
-```
+During the available-spots implementation associated with PR #46 (the exact local test execution date is not independently recorded), `mvn clean verify` reported **196 passed, 0 failures, 0 errors, and 0 skipped**. It ran against the dedicated isolated PostgreSQL test database. This is historical local evidence, not a test run performed during the documentation correction.
 
-Result: **162 tests, 0 failures, 0 errors, 0 skipped**. This includes model,
-service, console runner, and test-database URL guard tests. JDK 27 supports the
-project's Java 25 release target; this is not execution on JDK 25.
+### Latest GitHub Actions run #146
 
-The JDBC repository test sources compiled as part of this run, but JDBC tests
-were not executed in this audit because the isolated test database connection
-was not verified. The URL guard tests passed and continue to reject the
-application database and non-local/unexpected endpoints. Do not interpret
-historical test results below as results from this audit.
+- **Date/time:** 2026-12-04 13:39 UTC
+- **Commit:** `a38eb5b`
+- **Result:** 196 tests reported, 0 failures, 0 errors, **53 skipped**
+- **Skipped tests:** All 53 belong to `JdbcEventRepositoryTest`, `JdbcInvitationRepositoryTest`, `JdbcOrganizerRepositoryTest`, and `JdbcParticipantRepositoryTest`.
 
-Previous recorded verification (before this audit) reports 51 JDBC repository
-tests and 186 full-suite tests passing against the isolated database. Those
-historical results are retained in project completion documents and were not
-re-run here. Web-controller tests are outside the console assignment.
+The workflow configures JDK 25 and runs `mvn --batch-mode --no-transfer-progress clean verify`, but it does not configure a PostgreSQL service or test-database credentials. `TestDatabaseSupport` aborts the JDBC integration tests when required database configuration is unavailable. The CI job and JAR artifact upload succeeded, but the skipped JDBC tests must not be described as passed.
+
+### Other historical targeted verification
+
+A separate model/service/database-URL safety selection was recorded on December 4, 2026, using the available JDK 27 runtime: **137 tests, 0 failures, 0 errors, 0 skipped**. This was not a full Java 25 verification and is not the latest CI result.
+
+The required JDBC test endpoint is `jdbc:postgresql://localhost:5434/event_management_test`. FR-10 implementation is present; its local integration-test evidence is historical, while the latest CI run skipped the JDBC suites.
+
+### Sorting and console coverage limitations
+
+`EventService.getUpcomingEvents()` sorts by `Event::getStartDateTime`, whose `LocalDateTime` comparison includes date and time. `EventServiceTest` verifies chronological ordering across dates. A direct test for two events on the same date with different start times was not identified; this is a test coverage limitation, not a missing production feature.
+
+The console smoke test verifies application startup, menu display, and exit using option `0` only. It does not execute individual menu workflows or serve as automated menu-by-menu end-to-end testing. Web-controller tests are outside the console assignment.
